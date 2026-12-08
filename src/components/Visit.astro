@@ -2,8 +2,8 @@
 import { site, primaryPhone, phoneLabel, telHref } from '../lib/site';
 import { localePath, type Lang } from '../i18n/ui';
 
-interface Props { lang: Lang; heading: string; intro?: string; /** 1 on the contact page, where this is the page heading */ level?: 1 | 2 }
-const { lang, heading, intro, level = 2 } = Astro.props;
+interface Props { lang: Lang; heading: string; intro?: string; /** 1 on the contact page, where this is the page heading */ level?: 1 | 2; /** contact page only: line asking members for a Google review (site.reviewUrl) */ review?: boolean }
+const { lang, heading, intro, level = 2, review = false } = Astro.props;
 const H = level === 1 ? 'h1' : 'h2';
 const de = lang === 'de';
 const others = site.phones.filter((p) => p !== primaryPhone);
@@ -34,6 +34,13 @@ const appleRoute = `https://maps.apple.com/?daddr=${encodeURIComponent(destinati
           ? <>Antworten zu Probetraining, Alter, Prüfungen{site.calendar ? ' und Kalender-Abo' : ''} findest du bei den <a href={localePath('/faq/', lang)}>häufigen Fragen</a>.</>
           : <>You'll find answers about trial lessons, age, gradings{site.calendar ? ' and the calendar subscription' : ''} in the <a href={localePath('/faq/', lang)}>FAQ</a>.</>}
       </p>
+      {review && site.reviewUrl && (
+        <p class="faq-hint">
+          {de
+            ? <>Du trainierst schon bei uns? Wir freuen uns über deine <a href={site.reviewUrl} rel="noopener">Bewertung bei Google</a>.</>
+            : <>Already training with us? We'd be glad of your <a href={site.reviewUrl} rel="noopener">review on Google</a>.</>}
+        </p>
+      )}
     </div>
     <div class="side">
       <address><b>{de ? 'Trainingshalle' : 'Training hall'}</b>{site.hall.street}<br />{site.hall.note && <><span lang={de ? undefined : 'de'}>{site.hall.note}</span><br /></>}{site.hall.city}</address>

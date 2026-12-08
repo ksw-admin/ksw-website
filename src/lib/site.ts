@@ -46,6 +46,9 @@ const Site = z.object({
     .default({ text: 'Website: Jonah L.', url: '' }),
   // Contact form on the contact page (Netlify Forms "kontakt"). Off: phone and email only.
   contactForm: z.boolean().default(false),
+  // Google review link: one line on the contact page ("Du trainierst schon bei uns? …"). Empty: no line.
+  // Now the Maps profile (cid); after the owner claims the profile, use its own review link (g.page/r/…/review).
+  reviewUrl: z.url().optional().or(z.literal('')).default(''),
   // Calendar subscriptions (/calendar/*.ics, links under the timetable, FAQ answer). Off: none of it is built.
   calendar: z.boolean().default(true),
   // Calendar page /dates/ (training, closures and dates by week; links from the timetable and "Demnächst"). Off: not built.
