@@ -37,7 +37,7 @@ slug:
   sanitize_replacement: '-'
 
 # Default upload folder (only used where a collection sets none). Content photos are stored next to their
-# entries instead (media_folder: images per collection) and optimized by Astro at build time.
+# entries instead (media_folder per collection) and optimized by Astro at build time.
 media_folder: public/images
 public_folder: /images
 
@@ -64,8 +64,10 @@ collections:
     preview_path: 'articles/{{slug}}/'
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{title}}'
-    # Uploads go next to the entries (images/ beside the .md file); the site makes small WebP versions at build time.
-    media_folder: images
+    # Uploads go next to the German entries; the site makes small WebP versions at build time. Full path on purpose:
+    # for a new entry Decap resolves a plain "images" before it adds the language folder and saves to news/images/,
+    # where the site does not find the photo and the build fails (2026-12-22). Guarded by tests/cms-media.test.ts.
+    media_folder: /src/content/news/de/images
     public_folder: images
     summary: '{{date | date("DD.MM.YYYY")}}  {{title}}'
     # Decap 3.17 has no default sort order: click "Datum" in the list to sort newest first.
@@ -125,8 +127,10 @@ collections:
     create: false
     delete: false
     slug: '{{slug}}'
-    # Uploads go next to the entries (images/ beside the .md file); the site makes small WebP versions at build time.
-    media_folder: images
+    # Uploads go next to the German entries; the site makes small WebP versions at build time. Full path on purpose:
+    # for a new entry Decap resolves a plain "images" before it adds the language folder and saves to disciplines/images/,
+    # where the site does not find the photo and the build fails (2026-12-22). Guarded by tests/cms-media.test.ts.
+    media_folder: /src/content/disciplines/de/images
     public_folder: images
     fields:
       - { label: Titel, name: title, widget: string, i18n: true }
