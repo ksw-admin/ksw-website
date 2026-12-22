@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import VideoEmbeds from './VideoEmbeds.astro';
+import PhotoLightbox from './PhotoLightbox.astro';
 import BackLink from './BackLink.astro';
 import PostCta from './PostCta.astro';
 import { site } from '../lib/site';
@@ -58,7 +59,7 @@ const jsonLd = [
         <h1 class="page-title">{post.title}</h1>
         <Medals medals={data.medals} />
       </header>
-      <div class="cols">
+      <div class="cols" data-photos>
         <div class="prose">
           {paragraphs.map((p) => <p class="desc" lang={post.descriptionLang !== post.lang ? post.descriptionLang : undefined}>{p}</p>)}
           <div lang={bodyLang}><Content /></div>
@@ -71,6 +72,7 @@ const jsonLd = [
           </figure>
         )}
       </div>
+      <PhotoLightbox />
       {site.postCta && <PostCta lang={post.lang} />}
       <BackLink lang={post.lang} place="back" />
     </div>
