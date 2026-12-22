@@ -74,6 +74,10 @@ const fmt = (v: unknown, long = false) => {
     ? ''
     : d.toLocaleDateString('de-DE', long ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: 'numeric' });
 };
+// Photo blocks in Markdown texts: Decap passes getAsset as the second argument of toPreview. It turns the stored path
+// ("images/…") into an address the browser can load; the preview redraws itself once the photo has arrived.
+type GetAsset = (path: string) => unknown;
+
 const teaser = (s: string) => (s.length > 220 ? s.slice(0, 217).replace(/\s+\S*$/, '') + ' …' : s);
 
 function postPreview(collection: 'news') {
@@ -175,14 +179,14 @@ CMS.registerEditorComponent({
 });
 
 // "Fotoreihe": 2 to 4 photos side by side (stored as Markdown images inside <div class="photo-row">, src/lib/blocks.ts).
-// The preview shows the photos at their path; the site optimizes them at build time.
+// The preview loads the photos through getAsset (the stored path only works on the built site).
 CMS.registerEditorComponent({
   id: 'photo-row',
   label: 'Fotoreihe (2 bis 4 Fotos)',
   fields: [
     {
       name: 'images', label: 'Fotos', label_singular: 'Foto', widget: 'list', min: 2, max: 4,
-      summary: '{{fields.alt}}',
+      summary: "{{fields.alt | default('Foto (ohne Beschreibung)')}}", // without it Decap writes „No image“
       fields: [
         { name: 'image', label: 'Foto', widget: 'image', choose_url: false },
         { name: 'alt', label: 'Was ist zu sehen? (für Screenreader)', widget: 'string', required: false },
@@ -192,8 +196,8 @@ CMS.registerEditorComponent({
   pattern: /^<div class="photo-row">\n\n([\s\S]*?)\n\n<\/div>$/m,
   fromBlock: (m: RegExpMatchArray) => photoRowFields(m[1]),
   toBlock: (d: { images?: { image?: string; alt?: string }[] }) => photoRowBlock(d.images ?? []),
-  toPreview: (d: { images?: { image?: string; alt?: string }[] }) =>
-    `<div class="photo-row"><p>${(d.images ?? []).filter((i) => i.image).map((i) => `<img src="${i.image}" alt="">`).join('')}</p></div>`,
+  toPreview: (d: { images?: { image?: string; alt?: string }[] }, getAsset: GetAsset) =>
+    `<div class="photo-row"><p>${(d.images ?? []).filter((i) => i.image).map((i) => `<img src="${getAsset(i.image!)}" alt="">`).join('')}</p></div>`,
 });
 
 // "Fotoalbum": tile with a cover photo linking to an album (Flickr or elsewhere), like the gallery on the
@@ -209,10 +213,10 @@ CMS.registerEditorComponent({
   pattern: /^\[!\[Fotoalbum: ([^\]\n]*)\]\(([^)\s]+)\)\]\((https?:\/\/[^)\s]+)\)$/m,
   fromBlock: (m: RegExpMatchArray) => ({ title: m[1], image: m[2], url: m[3] }),
   toBlock: (d: { title?: string; image?: string; url?: string }) => albumLine(d.title ?? '', d.image ?? '', d.url ?? ''),
-  toPreview: (d: { title?: string; image?: string; url?: string }) => {
+  toPreview: (d: { title?: string; image?: string; url?: string }, getAsset: GetAsset) => {
     let label = '';
     try { label = albumLabelHtml(d.title || 'Fotoalbum', d.url ?? ''); } catch { label = '<span class="album-text"><strong>Fotoalbum</strong><span>Link fehlt</span></span>'; }
-    return `<div class="album-card"><a href="#">${d.image ? `<img src="${d.image}" alt="">` : '<span></span>'}${label}</a></div>`;
+    return `<div class="album-card"><a href="#">${d.image ? `<img src="${getAsset(d.image)}" alt="">` : '<span></span>'}${label}</a></div>`;
   },
 });
 
