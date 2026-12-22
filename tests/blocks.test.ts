@@ -1,7 +1,7 @@
 // Photo blocks in reports: photo row Markdown round trip, album tile detection and label.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { albumLabelHtml, albumLine, albumOfParagraph, photoRowBlock, photoRowFields, type MdNode } from '../src/lib/blocks.ts';
+import { albumLabelHtml, albumLine, albumOfParagraph, photoRowBlock, photoRowFields, sharedPhotoUrl, type MdNode } from '../src/lib/blocks.ts';
 
 test('photo row: CMS fields -> Markdown -> CMS fields', () => {
   const images = [{ image: 'images/a.jpg', alt: 'Siegerehrung [Kumdo]' }, { image: 'images/b.jpg', alt: '' }];
@@ -27,4 +27,11 @@ test('album label: Flickr or elsewhere, both languages, escaped', () => {
   assert.match(albumLabelHtml('A', 'https://photos.app.goo.gl/x'), /Alle Fotos im Album/);
   assert.match(albumLabelHtml('A', 'https://flic.kr/s/x', 'en'), /All photos on Flickr/);
   assert.equal(albumLine(' Turnier ', 'images/c.jpg', 'https://flic.kr/s/x '), '[![Fotoalbum: Turnier](images/c.jpg)](https://flic.kr/s/x)');
+});
+
+test('photos in an English text come from the German folder', () => {
+  assert.equal(sharedPhotoUrl('/x/src/content/news/en/a.md', 'images/a.jpg'), '../de/images/a.jpg');
+  assert.equal(sharedPhotoUrl('C:\\x\\news\\en\\a.md', './images/a.jpg'), '../de/images/a.jpg');
+  assert.equal(sharedPhotoUrl('/x/src/content/news/de/a.md', 'images/a.jpg'), 'images/a.jpg');
+  assert.equal(sharedPhotoUrl('/x/src/content/news/en/a.md', 'https://example.org/images/a.jpg'), 'https://example.org/images/a.jpg');
 });

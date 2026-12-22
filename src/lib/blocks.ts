@@ -56,3 +56,10 @@ export const albumLine = (title: string, image: string, url: string) =>
 /** Display sizes for the browser to pick a photo version (global.css: .photo-row, .album-card). */
 export const PHOTO_ROW_SIZES = '(max-width: 600px) 50vw, 260px';
 export const ALBUM_SIZES = '144px';
+
+/**
+ * Photos belong to the post, not to a language: they are stored once, next to the German entry. The CMS writes
+ * "images/<file>" in both languages, so in an English text that means the German folder.
+ */
+export const sharedPhotoUrl = (file: string, url: string) =>
+  /[\\/]en[\\/][^\\/]+\.md$/.test(file) ? url.replace(/^(?:\.\/)?images\//, '../de/images/') : url;

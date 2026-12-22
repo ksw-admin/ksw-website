@@ -1,14 +1,19 @@
 // Markdown plugin for Astro's Sätteri processor (astro.config.mjs): turns special paragraphs into site blocks.
 // - a lone YouTube link: the click-to-load player (src/lib/youtube.ts);
 // - a lone linked photo described "Fotoalbum: …": an album tile (src/lib/blocks.ts).
+// - photos in an English text come from the German entry's images folder (src/lib/blocks.ts, sharedPhotoUrl).
 // Logic is in those pure modules and tested in tests/youtube.test.ts and tests/blocks.test.ts.
 import { fileURLToPath } from 'node:url';
 import { defineHastPlugin, defineMdastPlugin } from 'satteri';
-import { ALBUM_SIZES, albumLabelHtml, albumOfParagraph, PHOTO_ROW_SIZES } from './blocks.ts';
+import { ALBUM_SIZES, albumLabelHtml, albumOfParagraph, PHOTO_ROW_SIZES, sharedPhotoUrl } from './blocks.ts';
 import { langOfPath, videoHtml, videoOfParagraph } from './youtube.ts';
 
 export const markdownBlocks = defineMdastPlugin({
   name: 'ksw-markdown-blocks',
+  image(node, ctx) {
+    const url = ctx.fileURL ? sharedPhotoUrl(fileURLToPath(ctx.fileURL), node.url) : node.url;
+    if (url !== node.url) ctx.setProperty(node, 'url', url);
+  },
   paragraph(node, ctx) {
     const lang = ctx.fileURL ? langOfPath(fileURLToPath(ctx.fileURL)) : 'de';
     const video = videoOfParagraph(node.children as never);
