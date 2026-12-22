@@ -57,6 +57,12 @@ Netlify does the deploys.
 - Online (GitHub login via Netlify): changes are drafts (Entwurf → In Prüfung → Bereit → Veröffentlichen). Each draft is a
   pull request; CI checks it and Netlify builds a deploy preview, linked in the CMS as "Vorschau ansehen".
 - Locally (`npm run cms`): no drafts, saving writes the files directly.
+- Photos are stored once per post, in the German folder (`news/de/images/`, `disciplines/de/images/`); English texts use
+  the same files. The upload path in `src/admin/config.yml` must stay a full path (`tests/cms-media.test.ts`).
+- **After changing the CMS setup or updating Decap:** create a **new** post with a photo in the local CMS, run
+  `npm run build`, then delete the post. Editing an old post is not enough: new posts take another path (2026-12-22).
+- "Veröffentlicht" in the CMS means saved, not online. If a post is missing after two minutes, the build failed: see the
+  checks on GitHub or the deploy log on Netlify. Later changes wait behind the same error.
 - The live preview in the editor (`src/admin/preview.ts`) uses the site's rules (`src/lib/text.ts`), CSS and font.
   Only the layout of the list row and the post page is written twice; the deploy preview is the exact result.
 - **Startseite** (`src/content/home.json`): headline, intro, both discipline texts, photos with captions, master intro,
