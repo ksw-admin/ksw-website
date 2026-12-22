@@ -11,7 +11,7 @@ image_text: World Cup International Open Championship  In Arnsberg
 medals:
   gold: 2
   silver: 2
-  bronze: 3
+  bronze: 2
   other: 0
 page: auto
 ---
