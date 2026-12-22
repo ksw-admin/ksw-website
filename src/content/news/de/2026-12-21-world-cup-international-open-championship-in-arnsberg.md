@@ -17,7 +17,7 @@ page: auto
 ---
 ### Zwei Weltmeistertitel beim World Cup in Arnsberg
 
-Voller Erfolg für unser Team bei der **World Cup International Open Championship** in Arnsberg: Unsere Athletinnen und Athleten überzeugten auf internationalem Parkett und brachten neben mehreren Podestplätzen gleich zwei Weltmeistertitel mit nach Hause.
+Voller Erfolg für unser Team bei der **World Cup International Open Championship** in Arnsberg: Unsere Kämpferinnen und Kämpfer haben auf internationaler Bühne stark abgeliefert und neben einigen Podestplätzen gleich zwei Weltmeistertitel mit nach Hause gebracht.
 
 **Unsere Platzierungen:**
 
