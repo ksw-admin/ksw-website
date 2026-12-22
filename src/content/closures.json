@@ -14,6 +14,14 @@
       "to": "2027-01-08",
       "text": "Weihnachtspause",
       "text_en": "Christmas break"
+    },
+    {
+      "announce": 14,
+      "groups": "taichi",
+      "from": "2026-12-22",
+      "to": "2027-01-07",
+      "text": "Weihnachtspause",
+      "text_en": "Christmas break"
     }
   ]
 }
