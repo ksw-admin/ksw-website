@@ -32,8 +32,8 @@ export function initPhotoLightbox(selector: string) {
   });
 }
 
-// More photos than this: no dots, the counter says enough.
-const MAX_DOTS = 12;
+// Dots at most: the current photo and three on each side.
+const MAX_DOTS = 7;
 
 let busy = false;
 
@@ -53,14 +53,14 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
       height: Number(img.getAttribute('height')) || img.naturalHeight,
       alt: captionOf(img),
     }));
-    const dots = photos.length > 1 && photos.length <= MAX_DOTS;
+    const dots = photos.length > 1;
     const captions = dataSource.some((d) => d.alt);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pswp = new Lightbox({
       dataSource,
       index,
       bgOpacity: 1,
-      counter: photos.length > 1 && !dots, // the dots say the same
+      counter: dots,
       showHideAnimationType: calm ? 'none' : 'zoom',
       zoomAnimationDuration: calm ? false : 333,
       // Room for the buttons, the caption and the dots. The same for every photo of the post, with or without a
@@ -85,17 +85,35 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
         onInit: (el) => {
           const nav = document.createElement('div');
           nav.className = 'pswp__dots';
-          const buttons = (dots ? photos : []).map((_, i) => {
+          // Up to seven photos: one dot each. More: the gallery is a loop, so the current dot stays in the middle and
+          // the others stand for the next and previous three photos; they slide along (like Instagram).
+          const count = photos.length;
+          const sliding = count > MAX_DOTS;
+          const middle = (MAX_DOTS - 1) / 2;
+          const photoOf = (dot: number) => (sliding ? (pswp.currIndex + dot - middle + count) % count : dot);
+          const buttons = Array.from({ length: dots ? Math.min(count, MAX_DOTS) : 0 }, (_, i) => {
             const dot = document.createElement('button');
             dot.type = 'button';
-            dot.setAttribute('aria-label', `${t.photo} ${i + 1}${t.of}${photos.length}`);
-            dot.addEventListener('click', () => pswp.goTo(i));
+            dot.addEventListener('click', () => pswp.goTo(photoOf(i)));
             return dot;
           });
+          nav.classList.toggle('is-sliding', sliding);
           nav.append(...buttons);
           el.append(nav);
+          let last = index;
           pswp.on('change', () => {
-            buttons.forEach((dot, i) => (i === pswp.currIndex ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+            buttons.forEach((dot, i) => {
+              dot.setAttribute('aria-label', `${t.photo} ${photoOf(i) + 1}${t.of}${count}`);
+              if (photoOf(i) === pswp.currIndex) dot.setAttribute('aria-current', 'true');
+              else dot.removeAttribute('aria-current');
+            });
+            // Steps moved, the short way round the loop.
+            const steps = ((pswp.currIndex - last + count + Math.floor(count / 2)) % count) - Math.floor(count / 2);
+            last = pswp.currIndex;
+            if (sliding && steps && !calm) {
+              const from = Math.max(-middle, Math.min(middle, steps)) * buttons[0].offsetWidth;
+              buttons.forEach((dot) => dot.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], { duration: 250, easing: 'ease-out' }));
+            }
           });
         },
       });
@@ -156,6 +174,12 @@ function addCaptions(pswp: PhotoSwipe) {
     captions.delete(slide);
   });
   pswp.on('zoomPanUpdate', ({ slide }) => place(slide));
-  pswp.on('afterInit', placeAll);
+  // While opening and closing, the photo grows out of (shrinks into) the small one. The caption would travel with it:
+  // it is only shown while the photo is in place (global.css, .is-in-place).
+  pswp.on('openingAnimationEnd', () => {
+    placeAll();
+    pswp.element?.classList.add('is-in-place');
+  });
+  pswp.on('close', () => pswp.element?.classList.remove('is-in-place'));
   pswp.on('resize', placeAll);
 }

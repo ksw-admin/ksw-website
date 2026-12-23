@@ -207,12 +207,16 @@ img { max-width: 100%; height: auto; }
    cover the photo); the dots show that there are more photos. */
 .pswp__footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; color: #fff; }
 .pswp .pswp__caption { position: absolute; left: 0; right: 0; margin: 0; padding: 10px 16px; pointer-events: none; color: #fff; background: rgb(0 0 0 / 0.7); font-size: 0.95rem; line-height: 1.4; text-align: center; text-wrap: balance; }
+.pswp:not(.is-in-place) .pswp__caption { opacity: 0; transition: none; }
 .pswp .pswp__caption.is-zoomed { opacity: 0; }
 .pswp__dots:empty { display: none; }
-.pswp__dots { display: flex; }
+.pswp__dots { display: flex; overflow: hidden; }
 .pswp__dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
 .pswp__dots button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: 0.5; }
 .pswp__dots button[aria-current]::before { background: var(--gelb); opacity: 1; transform: scale(1.35); }
+/* More photos than dots: the outer dots get smaller, there is more on both sides. */
+.pswp__dots.is-sliding button:is(:nth-child(2), :nth-child(6))::before { transform: scale(0.8); }
+.pswp__dots.is-sliding button:is(:first-child, :last-child)::before { transform: scale(0.55); }
 .pswp__dots button:focus-visible { outline: 2px solid var(--gelb); outline-offset: -2px; border-radius: 50%; }
 
 /* Fotoalbum tile in a report (src/lib/markdown-blocks.ts), like the gallery tiles on the discipline pages. */
