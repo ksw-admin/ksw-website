@@ -1,7 +1,7 @@
 // Run: npm test. Texts are real CMS descriptions (shortened where the length doesn't matter).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanParagraphs, decideHasPage, hasRealBody, PAGE_MIN_CHARS } from '../src/lib/text.ts';
+import { cleanParagraphs, decideHasPage, hasRealBody, PAGE_MIN_CHARS, plainAnswer } from '../src/lib/text.ts';
 
 test('joins a line that was only wrapped mid-sentence', () => {
   // World Martial Arts Championship 2026: "bedankt sich bei" / "den Coach"
@@ -82,4 +82,8 @@ test('visibility: the CMS switch wins, otherwise the old "featured" tag decides'
   assert.equal(isVisible({ tags: ['articles', 'featured'] }), true); // old site: tagged = shown
   assert.equal(isVisible({ tags: ['articles'] }), false); // old site: untagged = not shown
   assert.equal(isVisible({}), false);
+});
+
+test('FAQ answer for search engines: no internal notes, no Markdown marks', () => {
+  assert.equal(plainAnswer('<!-- Quelle: x.\nOffen für Peter. -->\n\nJa. **Wann**, steht im [Wochenplan](/#schedule).'), 'Ja. Wann, steht im Wochenplan.');
 });

@@ -6,7 +6,8 @@
  */
 import Base from '../layouts/Base.astro';
 import FaqList from './FaqList.astro';
-import { getFaq, plainAnswer } from '../lib/faq';
+import { getFaq } from '../lib/faq';
+import { plainAnswer } from '../lib/text';
 import { site, primaryPhone, phoneLabel, telHref } from '../lib/site';
 import { useTranslations, localePath, type Lang } from '../i18n/ui';
 

@@ -33,8 +33,19 @@ export function isVisible(post: { featured?: boolean; tags?: string[] }): boolea
   return (post.tags ?? []).includes('featured');
 }
 
-/** True if a Markdown body has real content (HTML comments from the old editor don't count). */
-export const hasRealBody = (body: string | undefined) => (body ?? '').replace(/<!--.*?-->/gs, '').trim().length > 0;
+/** Markdown without HTML comments: internal notes ("Quelle: …") and marks of the old editor. */
+const withoutComments = (md: string) => md.replace(/<!--.*?-->/gs, '');
+
+/** True if a Markdown body has real content (HTML comments don't count). */
+export const hasRealBody = (body: string | undefined) => withoutComments(body ?? '').trim().length > 0;
+
+/** Markdown answer as plain text (schema.org FAQPage): links keep their text, notes and formatting marks go. */
+export const plainAnswer = (md: string) =>
+  withoutComments(md)
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`#>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /**
  * Does a post get its own detail page?

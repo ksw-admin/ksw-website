@@ -43,11 +43,3 @@ export async function getFaq(lang: Lang): Promise<Faq[]> {
     })
     .sort((a, b) => a.order - b.order || a.question.localeCompare(b.question, 'de'));
 }
-
-/** Markdown answer as plain text (schema.org FAQPage): links keep their text, formatting marks go. */
-export const plainAnswer = (md: string) =>
-  md
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`#>]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();

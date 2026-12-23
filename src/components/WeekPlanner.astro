@@ -7,7 +7,7 @@
 import { getSchedule, minutes, dayShort, dayList, disciplineName, groupName, WEEKDAYS, type Weekday, type Slot } from '../lib/schedule';
 import { googleCalendarUrl, webcalUrl } from '../lib/calendar-links';
 import { useTranslations, localePath, type Lang } from '../i18n/ui';
-import { site } from '../lib/site';
+import { hallLine, site } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -72,7 +72,7 @@ const title = (s: Slot) => groupName(s, lang, { spelled: true });
     <!-- Timetable and the calendar link below it as one column: the link always sits right under the timetable. -->
     <div class="week-col">
     <div class="week">
-      <div class="week-head">{t('week.title')} <span>{site.hall.street}, {site.hall.note}</span></div>
+      <div class="week-head">{t('week.title')} <span>{hallLine}</span></div>
       {/* The week as plain text, visually hidden (the grid shows it): the one place screen readers hear days and
           times, and what reader modes show (they drop buttons). Own class instead of .visually-hidden: Readability
           scores class names containing "hidden" as clutter and drops the list. */}

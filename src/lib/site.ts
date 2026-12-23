@@ -62,4 +62,7 @@ export const site = Site.parse(raw);
 
 export const primaryPhone = site.phones.find((p) => p.primary) ?? site.phones[0];
 
+/** Street and note of the hall on one line ("Beethovenstr. 18a, im Regenbogenhaus"); the note is optional. */
+export const hallLine = [site.hall.street, site.hall.note].filter(Boolean).join(', ');
+
 export { phoneLabel, telHref } from './phone';
