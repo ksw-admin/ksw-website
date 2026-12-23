@@ -40,7 +40,7 @@ const isTranslation = (e?: Entry) => !!e?.data.title?.trim();
 
 function toPost(slug: string, de: Entry, en: Entry | undefined, lang: Lang): Post {
   if (!de.data.title?.trim() || !de.data.description?.trim()) {
-    throw new Error(`${de.filePath}: German posts need a title and a short text (Titel, Kurztext).`);
+    throw new Error(`${de.filePath}: German posts need a title and an introduction (Titel, Einleitung).`);
   }
   const translated = isTranslation(en);
   const text = lang === 'en' && translated ? en! : de;

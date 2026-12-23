@@ -115,14 +115,17 @@ function postPreview() {
       if (!visible) hints.push(h('div', { className: 'hint hidden', key: 'v' }, 'Ausgeblendet: Dieser Beitrag erscheint nirgends auf der Website. „Auf der Website anzeigen“ einschalten, um ihn zu zeigen.'));
       else if (hasPage)
         hints.push(h('div', { className: 'hint page', key: 'p' }, 'Eigene Seite: ja. In der Liste stehen der erste Absatz und „Weiterlesen“.' +
-          (override === undefined ? (body.trim() ? ' (Grund: Bericht ist ausgefüllt.)' : ` (Grund: Kurztext länger als ${PAGE_MIN_CHARS} Zeichen.)`) : '')));
+          (override === undefined ? (body.trim() ? ' (Grund: Bericht ist ausgefüllt.)' : ` (Grund: Einleitung länger als ${PAGE_MIN_CHARS} Zeichen.)`) : '')));
       else
         hints.push(h('div', { className: 'hint list', key: 'p' }, 'Eigene Seite: nein. Der Beitrag steht komplett in der Liste.' +
           (override === undefined ? ` (${text.length} von ${PAGE_MIN_CHARS} Zeichen, kein Bericht.)` : '')));
       if (get('kind') === 'Turnier' && !medalEls.some(Boolean))
         hints.push(h('div', { className: 'hint warn', key: 'm' }, 'Tipp: Turnier ohne Medaillen. Unter „Medaillen und Platzierungen“ eintragen, dann zählt die Website sie mit.'));
       if (img && !alt) hints.push(h('div', { className: 'hint warn', key: 'a' }, 'Tipp: Bildbeschreibung ausfüllen (für Screenreader und Linkvorschau).'));
-      if (hasPage && text.length > 300) hints.push(h('div', { className: 'hint warn', key: 't' }, 'Tipp: Der Kurztext ist lang. Ein, zwei Sätze reichen; der Rest gehört in den „Bericht“.'));
+      if (hasPage && text.length > 300) hints.push(h('div', { className: 'hint warn', key: 't' }, 'Tipp: Die Einleitung ist lang. Ein, zwei Sätze reichen; der Rest gehört in den „Bericht“.'));
+      const reportStart = body.trim().slice(0, 40);
+      if (reportStart.length === 40 && text.includes(reportStart))
+        hints.push(h('div', { className: 'hint warn', key: 'r' }, 'Tipp: Der Bericht beginnt wie die Einleitung. Auf der Seite steht dieser Satz dann zweimal; im Bericht löschen.'));
 
       const row = h('div', { className: 'row' + (img ? '' : ' noimg') },
         h('time', {}, fmt(get('date'))),
