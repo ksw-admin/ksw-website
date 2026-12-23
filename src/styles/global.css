@@ -194,6 +194,7 @@ img { max-width: 100%; height: auto; }
 
 /* Photos in a post open large on tap (src/scripts/photo-lightbox.ts puts this link around each photo). */
 .photo-open { position: relative; display: block; max-width: 100%; border-radius: 4px; cursor: zoom-in; }
+.photo-open img { display: block; }
 .photo-row .photo-open, figure .photo-open { width: 100%; }
 /* The corner icon says that a photo opens. Touch screens: always there, they have no zoom cursor. With a mouse: only
    on the photo under the pointer or in keyboard focus. */
