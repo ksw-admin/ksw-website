@@ -19,13 +19,13 @@ tags:
 
 ## Unsere Ergebnisse
 
-- Platz Leichtkontakt bis 10 Jahre
+- 2\. Platz Leichtkontakt bis 10 Jahre
 - Platz Leichtkontakt bis 10 Jahre
 - 2\. Platz Pointfighting bis 12 Jahre
-- Platz Kumdo bis 15 Jahre
-- Platz Kumdo bis 12 Jahre
-- Platz Kumdo bis 10 Jahre
-- Platz Soft Form bis 8 Jahre
+- 1\. Platz Kumdo bis 15 Jahre
+- 1\. Platz Kumdo bis 12 Jahre
+- 1\. Platz Kumdo bis 10 Jahre
+- 1\. Platz Soft Form bis 8 Jahre
 
 Wir sind sehr stolz auf alle unsere Schüler und Schülerinnen. Nicht nur auf die Platzierungen sondern vor allem auf den Mut bei so einem Wettkampf anzutreten. Möglich sind diese Platzierungen nur durch Disziplin, Respekt, Teamgeist und die regelmäßige Teilnahme an unserem Training. Eigenschaften auf die bei uns im und außerhalb des Trainings großen Wert gelegt wird.
 
