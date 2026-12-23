@@ -5,7 +5,7 @@ import VideoEmbeds from './VideoEmbeds.astro';
 import PhotoLightbox from './PhotoLightbox.astro';
 import BackLink from './BackLink.astro';
 import PostCta from './PostCta.astro';
-import NewsLedger from './NewsLedger.astro';
+import MoreLinks from './MoreLinks.astro';
 import { site } from '../lib/site';
 import Base from '../layouts/Base.astro';
 import Medals from './Medals.astro';
@@ -62,27 +62,30 @@ const jsonLd = [
         <h1 class="page-title">{post.title}</h1>
         <Medals medals={data.medals} />
       </header>
-      <div class="cols" data-photos>
-        <div class="prose">
+      <div class="cols">
+        <div class="prose" data-photos>
           {paragraphs.map((p) => <p class="desc" lang={post.descriptionLang !== post.lang ? post.descriptionLang : undefined}>{p}</p>)}
           <div lang={bodyLang}><Content /></div>
           <VideoEmbeds />
         </div>
         {post.image && (
-          <figure>
+          <figure data-photos>
             <Image src={post.image.meta} alt={post.imageText || ''} width={capWidth(post.image.meta, 1600)} quality={75} widths={[400, 600, 800, 1200, 1600]} sizes="(max-width: 800px) calc(100vw - 32px), 40vw" loading="eager" />
             {post.imageText && post.imageText !== 'placeholder' && <figcaption>{post.imageText}</figcaption>}
           </figure>
         )}
+        {next.length > 0 && <MoreLinks posts={next} lang={post.lang} class="side" />}
       </div>
       <PhotoLightbox />
       {site.postCta && <PostCta lang={post.lang} />}
       {next.length > 0 && (
-        <section class="next">
-          <h2>{post.lang === 'de' ? 'Weitere Beiträge' : 'More posts'}</h2>
-          <NewsLedger posts={next} lang={post.lang} level={3} />
-        </section>
+        <MoreLinks posts={next} lang={post.lang} class="below" />
       )}
+      {/* PROTOTYPE ONLY, remove before merging: compare both positions (?more=below). */}
+      <p class="proto"><b>Prototyp, Weitere Beiträge:</b> <a href="?more=side">rechts</a> <a href="?more=below">unten</a></p>
+      <script is:inline>
+        if (new URLSearchParams(location.search).get('more') === 'below') document.querySelector('article').classList.add('more-below');
+      </script>
       <BackLink lang={post.lang} place="back" />
     </div>
   </article>
@@ -95,12 +98,25 @@ const jsonLd = [
   .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 32px; align-items: start; }
   /* Short text keeps its line breaks (old CMS texts); the Markdown report below is formatted by Astro. */
   .desc { white-space: pre-line; }
-  .next { margin-top: var(--space-section); }
-  .next h2 { font-size: var(--fs-sub); border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
+  /* "Weitere Beiträge": on wide screens in the right column under the photo, on phones at the end of the page. */
+  .prose { grid-row: 1 / span 2; }
+  .cols { grid-template-rows: auto 1fr; }
+  .cols > :global(.side) { grid-column: 2; }
+  .wrap > :global(.below) { display: none; margin-top: var(--space-section); max-width: 68ch; }
+  .more-below .cols > :global(.side) { display: none; }
+  .more-below .wrap > :global(.below) { display: block; }
+  .proto { position: fixed; right: 16px; bottom: 16px; z-index: 9; padding: 8px 14px; background: #000; color: #fff; border-radius: 4px; font-size: var(--fs-meta); }
+  .proto a { margin-left: 8px; color: #ffdd00; font-weight: 700; }
   figure { margin: 0; }
   figure :global(img) { width: 100%; height: auto; border-radius: 4px; display: block; }
   figcaption { font-size: var(--fs-meta); color: var(--stein); margin-top: 8px; }
   /* Phones: the photo right under the title, before the text (like the CMS preview); at the end of a long
      report nobody would see it. Photos placed inside the report stay where they are in the text. */
-  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; gap: 24px; } .cols figure { order: -1; } }
+  @media (max-width: 800px) {
+    .cols { grid-template-columns: 1fr; grid-template-rows: none; gap: 24px; }
+    .prose { grid-row: auto; }
+    .cols figure { order: -1; }
+    .cols > :global(.side), .proto { display: none; }
+    .wrap > :global(.below) { display: block; }
+  }
 </style>

@@ -1,0 +1,39 @@
+---
+/** "Weitere Beiträge" as compact links: small photo, title, date and kind. Used on the post page. */
+import { Image } from 'astro:assets';
+import type { Post } from '../lib/posts';
+import type { Lang } from '../i18n/ui';
+
+interface Props { posts: Post[]; lang: Lang; class?: string }
+const { posts, lang, class: place } = Astro.props;
+const fmt = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+---
+
+<section class:list={['more-links', place]}>
+  <h2>{lang === 'de' ? 'Weitere Beiträge' : 'More posts'}</h2>
+  <ul>
+    {posts.map((p) => (
+      <li>
+        <a href={p.href}>
+          {p.image && <Image src={p.image.meta} alt="" width={240} height={180} fit="cover" quality={62} loading="lazy" decoding="async" />}
+          <span class="text">
+            <span class="title" lang={p.textLang !== lang ? p.textLang : undefined}>{p.title}</span>
+            <span class="meta num">{[fmt.format(p.date), p.entry.data.kind].filter(Boolean).join(', ')}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  h2 { font-size: var(--fs-item); border-bottom: 2px solid var(--fg); padding-bottom: 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-bottom: 1px solid var(--linie); }
+  a { display: flex; gap: 16px; align-items: center; padding-block: 14px; text-decoration: none; }
+  a :global(img) { flex: none; width: 96px; height: 72px; object-fit: cover; border-radius: 4px; background: var(--linie); }
+  .text { min-width: 0; display: grid; gap: 4px; }
+  .title { font-weight: 700; line-height: 1.25; }
+  a:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+  .meta { font-size: var(--fs-meta); color: var(--stein); }
+</style>
