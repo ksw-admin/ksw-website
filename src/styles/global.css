@@ -222,8 +222,11 @@ img { max-width: 100%; height: auto; }
 .pswp__dots.is-sliding button:is(:nth-child(2), :nth-child(6))::before { transform: scale(0.8); }
 .pswp__dots.is-sliding button:is(:first-child, :last-child)::before { transform: scale(0.55); }
 .pswp__dots button:focus-visible { outline: 2px solid var(--gelb); outline-offset: -2px; border-radius: 50%; }
-/* Windows high contrast: backgrounds are dropped there, keep the dots. */
-@media (forced-colors: active) { .pswp__dots button::before { forced-color-adjust: none; } }
+/* Windows high contrast: backgrounds are dropped there, so the dots use the system's colours. */
+@media (forced-colors: active) {
+  .pswp__dots button::before { background: CanvasText; }
+  .pswp__dots button[aria-current]::before { background: Highlight; }
+}
 
 /* Fotoalbum tile in a report (src/lib/markdown-blocks.ts), like the gallery tiles on the discipline pages. */
 .album-card > a { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 16px; align-items: center; max-width: 34rem; text-decoration: none; color: inherit; }
