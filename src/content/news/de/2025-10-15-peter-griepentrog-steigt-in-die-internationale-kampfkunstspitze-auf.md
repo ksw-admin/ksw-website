@@ -1,6 +1,7 @@
 ---
 title: Peter Griepentrog steigt in die internationale Kampfkunstspitze auf
 date: 2025-10-15
+kind: Verein
 featured: true
 # Was an "Artikel" with its own page under /articles/ (moved 2026-11-04; old URL redirects).
 page: ja

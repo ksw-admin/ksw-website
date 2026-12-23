@@ -24,7 +24,7 @@ export function byYear<T extends ListPost>(posts: T[]): { year: number; posts: T
 }
 
 /** Posts to read next: only ones with an own page, the same kind first, else in the given order (newest first). */
-export function readNext<T extends ListPost>(posts: T[], current: T, count = 3): T[] {
+export function readNext<T extends ListPost>(posts: T[], current: T, count = 2): T[] {
   const others = posts.filter((p) => p.href && p.slug !== current.slug);
   const kind = current.entry.data.kind;
   const same = others.filter((p) => kind && p.entry.data.kind === kind);

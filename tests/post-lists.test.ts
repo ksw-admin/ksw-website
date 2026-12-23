@@ -25,8 +25,8 @@ test('years: order kept, medals added up, missing values count as 0', () => {
 });
 
 test('read next: same kind first, only posts with a page, never the post itself', () => {
-  assert.equal(slugs(readNext(posts, posts[0])), 'dbe');
-  assert.equal(slugs(readNext(posts, posts[3], 2)), 'ab');
-  assert.equal(slugs(readNext(posts, posts[4])), 'abd'); // no kind: simply the newest
+  assert.equal(slugs(readNext(posts, posts[0], 3)), 'dbe');
+  assert.equal(slugs(readNext(posts, posts[3])), 'ab');
+  assert.equal(slugs(readNext(posts, posts[4])), 'ab'); // no kind: simply the newest
   assert.equal(slugs(readNext([posts[0]], posts[0])), '');
 });

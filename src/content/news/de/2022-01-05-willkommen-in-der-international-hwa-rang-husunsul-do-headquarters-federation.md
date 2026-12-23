@@ -1,6 +1,7 @@
 ---
 title: Willkommen in der International Hwa Rang Husunsul-Do Headquarters Federation
 date: 2022-01-05
+kind: Prüfung
 featured: true
 description: Die I.H.H.H.F.-Budo-Familie und der World Executive Director
   Salvatore Tiso begrüßen auf diesem Wege einen neuen Kuk Sool Won Instructor,
