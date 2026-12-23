@@ -79,7 +79,7 @@ export function fileSize(bytes: number, lang: 'de' | 'en' = 'de'): string {
 export function pdfHtml(title: string, url: string, bytes?: number, lang: 'de' | 'en' = 'de'): string {
   return (
     `<div class="pdf-link"><a href="${escapeHtml(url)}" download>` +
-    `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg>` +
+    `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg>` +
     `<span><strong>${escapeHtml(title)}</strong> <small>PDF${bytes ? `, ${fileSize(bytes, lang)}` : ''}</small></span></a></div>`
   );
 }

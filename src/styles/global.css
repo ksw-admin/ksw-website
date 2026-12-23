@@ -242,17 +242,16 @@ img { max-width: 100%; height: auto; }
 .album-card .album-text > span { display: inline-block; margin-top: 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .album-card img { transition: none; } }
 
-/* PDF to download in a report (src/lib/blocks.ts, pdfHtml): one line, the arrow in the colours of the buttons. */
-.pdf-link > a { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
-.pdf-link svg { box-sizing: content-box; padding: 6px; border: 1.5px solid var(--btn-edge); border-radius: 4px; background: var(--gelb); color: #000; }
-.pdf-link > a:hover svg { background: var(--gelb-hover); }
+/* PDF to download in a report (src/lib/blocks.ts, pdfHtml): one line, the arrow in the yellow of the list bullets. */
+.pdf-link > a { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
+.pdf-link svg { display: block; color: var(--gelb-ink); }
 .pdf-link strong { margin-right: 6px; line-height: 1.3; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 4px; }
 .pdf-link > a:hover strong { text-decoration-thickness: 2px; }
 .pdf-link small { font-size: var(--fs-meta); color: var(--stein); white-space: nowrap; }
-.prose .pdf-link { margin-block: 1.25em; }
+.prose .pdf-link { margin-block: 0.75em; }
 /* Several files in a row read as one list. */
 .prose .pdf-link:has(+ .pdf-link) { margin-bottom: 0; }
-.prose .pdf-link + .pdf-link { margin-top: 4px; }
+.prose .pdf-link + .pdf-link { margin-top: 0; }
 
 /* Report blocks (photo row, album tile, video) take a little more room than paragraphs. */
 .prose :where(.photo-row, .album-card, .yt-embed) { margin-block: 1.75em; }
