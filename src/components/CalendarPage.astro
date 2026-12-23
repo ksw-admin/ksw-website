@@ -91,7 +91,7 @@ const mixedOf = (d: Day) => new Set(disciplineLines(d, DISCIPLINE_SLUGS).filter(
 
 const google = (feed: string) => googleCalendarUrl(Astro.site!.host, feed);
 const webcal = (feed: string) => webcalUrl(Astro.site!.host, feed);
-const title = de ? 'Kalender' : 'Calendar';
+const title = t('nav.calendar');
 ---
 
 <Base
@@ -127,7 +127,7 @@ const title = de ? 'Kalender' : 'Calendar';
             <h2>{de ? 'Abonnieren' : 'Subscribe'}</h2>
             <p class="sub-label">{t('week.calendar')}</p>
             <p class="sub-links">
-              <a data-cal href={google('training')} rel="noopener">{de ? 'Google Kalender' : 'Google Calendar'}</a>
+              <a data-cal href={google('training')} rel="noopener">{t('calendar.google')}</a>
               <a data-cal href={webcal('training')}>iPhone, Mac, Outlook</a>
             </p>
             <a class="howto" href={localePath('/faq/#kalender', lang)}>{de ? 'So funktioniert das Abo' : 'How subscribing works'}</a>
