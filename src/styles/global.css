@@ -199,8 +199,8 @@ img { max-width: 100%; height: auto; }
 .photo-open.is-loading { position: relative; }
 .photo-open.is-loading::after { content: ''; position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgb(0 0 0 / 0.45); border-top-color: var(--gelb); animation: photo-loading 0.8s linear infinite; }
 @keyframes photo-loading { to { transform: rotate(1turn); } }
-/* The large view: description and dots below the photo. PhotoSwipe hides its arrows on touch screens; we show them,
-   so it is clear that there are more photos. */
+/* The large view: description and dots below the photo. On touch screens PhotoSwipe hides its arrows (they would
+   cover the photo); the dots show that there are more photos. */
 .pswp__footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; color: #fff; }
 .pswp__caption { margin: 0; padding-block: 8px; font-size: 0.95rem; line-height: 1.4; text-align: center; text-wrap: balance; }
 .pswp__caption:empty, .pswp__dots:empty { display: none; }
@@ -209,7 +209,6 @@ img { max-width: 100%; height: auto; }
 .pswp__dots button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: 0.5; }
 .pswp__dots button[aria-current]::before { background: var(--gelb); opacity: 1; transform: scale(1.35); }
 .pswp__dots button:focus-visible { outline: 2px solid var(--gelb); outline-offset: -2px; border-radius: 50%; }
-.pswp.pswp--touch .pswp__button--arrow { visibility: visible; }
 
 /* Fotoalbum tile in a report (src/lib/markdown-blocks.ts), like the gallery tiles on the discipline pages. */
 .album-card > a { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 16px; align-items: center; max-width: 34rem; text-decoration: none; color: inherit; }
