@@ -13,7 +13,7 @@ medals:
   other: 0
 page: auto
 ---
-Anfang Dezember kam unsere Kampfkunst-Gemeinschaft zur diesjährigen Weihnachtsfeier zusammen. Abseits des regulären Trainings im Regenbogenhaus nutzten Schülerinnen und Schüler aller Altersgruppen, vom Nachwuchs im Kuk Sool Won bis hin zu unseren Tai-Chi- und Qi-Gong-Teilnehmenden, die Gelegenheit für einen entspannten und geselligen Rückblick.
+Abseits des regulären Trainings im Regenbogenhaus nutzten Schülerinnen und Schüler aller Altersgruppen, vom Nachwuchs im Kuk Sool Won bis hin zu unseren Tai-Chi- und Qi-Gong-Teilnehmenden, die Gelegenheit für einen entspannten und geselligen Rückblick.
 
 <div class="photo-row">
 
