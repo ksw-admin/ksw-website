@@ -193,17 +193,22 @@ img { max-width: 100%; height: auto; }
 .photo-row img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; display: block; }
 
 /* Photos in a post open large on tap (src/scripts/photo-lightbox.ts puts this button around each photo). */
-.photo-open { display: block; max-width: 100%; padding: 0; border: 0; border-radius: 4px; background: none; cursor: zoom-in; }
+/* The corner icon says so before the tap; touch screens have no zoom cursor. */
+.photo-open { position: relative; display: block; max-width: 100%; padding: 0; border: 0; border-radius: 4px; background: none; cursor: zoom-in; }
 .photo-row .photo-open, figure .photo-open { width: 100%; }
 .photo-open:focus-visible { outline: 3px solid var(--gelb); outline-offset: 4px; }
-.photo-open.is-loading { position: relative; }
+.photo-open::before {
+  content: ''; position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 4px;
+  background: rgb(0 0 0 / 0.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M9.5 2H14v4.5M14 2 9.5 6.5M6.5 14H2V9.5M2 14l4.5-4.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
 .photo-open.is-loading::after { content: ''; position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgb(0 0 0 / 0.45); border-top-color: var(--gelb); animation: photo-loading 0.8s linear infinite; }
 @keyframes photo-loading { to { transform: rotate(1turn); } }
-/* The large view: description and dots below the photo. On touch screens PhotoSwipe hides its arrows (they would
+/* The large view: the description under the photo, dots at the bottom. On touch screens PhotoSwipe hides its arrows (they would
    cover the photo); the dots show that there are more photos. */
 .pswp__footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; color: #fff; }
-.pswp__caption { margin: 0; padding-block: 8px; font-size: 0.95rem; line-height: 1.4; text-align: center; text-wrap: balance; }
-.pswp__caption:empty, .pswp__dots:empty { display: none; }
+.pswp .pswp__caption { position: absolute; left: 0; right: 0; margin: 0; padding: 10px 16px; pointer-events: none; color: #fff; background: rgb(0 0 0 / 0.7); font-size: 0.95rem; line-height: 1.4; text-align: center; text-wrap: balance; }
+.pswp .pswp__caption.is-zoomed { opacity: 0; }
+.pswp__dots:empty { display: none; }
 .pswp__dots { display: flex; }
 .pswp__dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
 .pswp__dots button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: 0.5; }

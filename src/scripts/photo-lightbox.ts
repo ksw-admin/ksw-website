@@ -1,6 +1,7 @@
 // Tap a photo in a post to see it large (PhotoSwipe). The library is loaded on the first tap; only its small
 // stylesheet comes with the page (Astro links it either way).
 // Without JavaScript the photos simply stay photos. The sizes come from the srcset Astro already writes.
+import type PhotoSwipe from 'photoswipe';
 import type { SlideData } from 'photoswipe';
 import 'photoswipe/style.css';
 
@@ -41,7 +42,7 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
   busy = true;
   photos[index].parentElement!.classList.add('is-loading'); // slow network: a ring shows the tap counted
   try {
-    const { default: PhotoSwipe } = await import('photoswipe');
+    const { default: Lightbox } = await import('photoswipe');
     const dataSource: SlideData[] = photos.map((img) => ({
       element: img.parentElement!, // the large photo grows out of this one
       thumbCropped: true,
@@ -53,16 +54,18 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
       alt: captionOf(img),
     }));
     const dots = photos.length > 1 && photos.length <= MAX_DOTS;
+    const captions = dataSource.some((d) => d.alt);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const pswp = new PhotoSwipe({
+    const pswp = new Lightbox({
       dataSource,
       index,
       bgOpacity: 1,
-      counter: photos.length > 1,
+      counter: photos.length > 1 && !dots, // the dots say the same
       showHideAnimationType: calm ? 'none' : 'zoom',
       zoomAnimationDuration: calm ? false : 333,
-      // Room for the buttons, and for the caption and the dots when there are any.
-      paddingFn: (_viewport, item) => ({ top: 60, bottom: (item.alt ? 68 : 0) + (dots ? 44 : 16), left: 0, right: 0 }),
+      // Room for the buttons, the caption and the dots. The same for every photo of the post, with or without a
+      // caption, so the photos do not jump up and down from one to the next.
+      padding: { top: 60, bottom: (captions ? 68 : 0) + (dots ? 44 : 16), left: 0, right: 0 },
       closeTitle: t.close,
       zoomTitle: t.zoom,
       arrowPrevTitle: t.prev,
@@ -70,7 +73,8 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
       indexIndicatorSep: t.of,
       errorMsg: t.error,
     });
-    // PhotoSwipe has no captions or dots of its own: below the photo, its description and one dot per photo.
+    // PhotoSwipe has no captions or dots of its own.
+    if (captions) addCaptions(pswp);
     pswp.on('uiRegister', () => {
       pswp.ui?.registerElement({
         name: 'footer',
@@ -79,9 +83,6 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
         isButton: false,
         appendTo: 'root',
         onInit: (el) => {
-          const caption = document.createElement('p');
-          caption.className = 'pswp__caption';
-          caption.setAttribute('aria-hidden', 'true'); // the photo's alt text already says it
           const nav = document.createElement('div');
           nav.className = 'pswp__dots';
           const buttons = (dots ? photos : []).map((_, i) => {
@@ -92,9 +93,8 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
             return dot;
           });
           nav.append(...buttons);
-          el.append(caption, nav);
+          el.append(nav);
           pswp.on('change', () => {
-            caption.textContent = pswp.currSlide?.data.alt ?? '';
             buttons.forEach((dot, i) => (i === pswp.currIndex ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
           });
         },
@@ -123,4 +123,39 @@ async function open(photos: HTMLImageElement[], index: number, t: (typeof TEXT)[
     photos[index].parentElement!.classList.remove('is-loading');
     busy = false;
   }
+}
+
+/**
+ * The photo's description right under the photo. It belongs to the slide, so it moves along when swiping; while
+ * zoomed in it is hidden. A long text that does not fit above the dots moves up over the photo's lower edge.
+ */
+function addCaptions(pswp: PhotoSwipe) {
+  type Slide = NonNullable<PhotoSwipe['currSlide']>;
+  const captions = new Map<Slide, HTMLElement>();
+  const place = (slide: Slide) => {
+    const el = captions.get(slide);
+    if (!el) return;
+    const photoBottom = slide.pan.y + slide.height * slide.currZoomLevel;
+    const footerTop = pswp.element?.querySelector<HTMLElement>('.pswp__footer')?.offsetTop ?? pswp.viewportSize.y;
+    el.style.top = `${Math.round(Math.min(photoBottom, footerTop - el.offsetHeight))}px`;
+    el.classList.toggle('is-zoomed', slide.currZoomLevel > slide.zoomLevels.initial * 1.02);
+  };
+  const placeAll = () => captions.forEach((_, slide) => place(slide));
+  pswp.on('afterSetContent', ({ slide }) => {
+    if (!slide.data.alt || !slide.holderElement) return;
+    const el = document.createElement('p');
+    el.className = 'pswp__caption pswp__hide-on-close';
+    el.setAttribute('aria-hidden', 'true'); // the photo's alt text already says it
+    el.textContent = slide.data.alt;
+    slide.holderElement.append(el);
+    captions.set(slide, el);
+    place(slide);
+  });
+  pswp.on('slideDestroy', ({ slide }) => {
+    captions.get(slide)?.remove();
+    captions.delete(slide);
+  });
+  pswp.on('zoomPanUpdate', ({ slide }) => place(slide));
+  pswp.on('afterInit', placeAll);
+  pswp.on('resize', placeAll);
 }
