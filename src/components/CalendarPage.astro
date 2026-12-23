@@ -29,6 +29,7 @@ import { lastDay, whenOf } from '../lib/events';
 import { site } from '../lib/site';
 import { getPosts } from '../lib/posts';
 import EventText from './EventText.astro';
+import '../styles/chip.css';
 import { localePath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -346,15 +347,6 @@ const title = t('nav.calendar');
   .pick label { font-weight: 700; }
   .show { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .show legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
-  /* Toggle chips: native checkbox inside, yellow when on (yellow = selection). */
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer;
-    border: 2px solid var(--fg); border-radius: 4px; font-weight: 600; font-size: var(--fs-meta);
-  }
-  .chip:has(input:checked) { background: var(--gelb); border-color: var(--gelb); color: #000; }
-  .chip input { margin: 0; accent-color: #000; }
-  .chip:has(input:focus-visible) { outline: 3px solid var(--gelb); outline-offset: 2px; }
-  .chip:has(input:checked:focus-visible) { outline-color: var(--fg); }
   select {
     font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--fg); border-radius: 4px;
     padding: 8px 12px; max-width: 100%;

@@ -32,7 +32,7 @@ const fullSize = new Map(
       const d = p.entry.data;
       const alt = p.imageText && p.imageText !== 'placeholder' ? p.imageText : '';
       return (
-        <li id={p.slug} class:list={{ 'no-img': !p.image }}>
+        <li id={p.slug} data-kind={d.kind} class:list={{ 'no-img': !p.image }}>
           <time class="num" datetime={p.date.toISOString().slice(0, 10)}>{fmt.format(p.date)}</time>
           {p.image && (
             <a class="thumb" href={p.href ?? fullSize.get(p)} aria-label={p.href ? p.title : `${p.title}: ${lang === 'de' ? 'Foto in voller Größe' : 'full-size photo'}`} tabindex={p.href ? -1 : undefined}>
@@ -69,6 +69,8 @@ const fullSize = new Map(
     border-bottom: 1px solid var(--linie);
   }
   li.no-img { grid-template-areas: 'date text text medals'; }
+  /* Filtered out on the list page (PostList.astro); display: grid above would override the attribute. */
+  li[hidden] { display: none; }
   time { grid-area: date; color: var(--stein); font-weight: 500; padding-top: 2px; }
   .thumb { grid-area: thumb; display: block; }
   .thumb :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: var(--linie); }
