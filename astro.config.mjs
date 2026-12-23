@@ -31,7 +31,7 @@ export default defineConfig({
     }),
   ],
   // Video.js (loaded only when someone plays the home video, ~50 language chunks) goes to _astro/vjs/, which the
-  // service worker leaves out of its precache (scripts/build-sw.mjs). Same for PhotoSwipe (_astro/pswp/, loaded on tap).
+  // service worker leaves out of its precache (scripts/build-sw.mjs).
   vite: {
     environments: {
       client: {
@@ -39,11 +39,7 @@ export default defineConfig({
           rollupOptions: {
             output: {
               chunkFileNames: (chunk) =>
-                chunk.moduleIds.some((id) => id.includes('@videojs'))
-                  ? '_astro/vjs/[name].[hash].js'
-                  : chunk.moduleIds.some((id) => id.includes('/photoswipe/'))
-                    ? '_astro/pswp/[name].[hash].js'
-                    : '_astro/[name].[hash].js',
+                chunk.moduleIds.some((id) => id.includes('@videojs')) ? '_astro/vjs/[name].[hash].js' : '_astro/[name].[hash].js',
             },
           },
         },

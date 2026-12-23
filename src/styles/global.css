@@ -114,7 +114,7 @@ p { margin: 0; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; }
 :focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 
 /* full-bleed band + centred content */
 .band { padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
@@ -221,9 +221,11 @@ img { max-width: 100%; height: auto; }
 /* More photos than dots: the outer dots get smaller, there is more on both sides. */
 .pswp__dots.is-sliding button:is(:nth-child(2), :nth-child(6))::before { transform: scale(0.8); }
 .pswp__dots.is-sliding button:is(:first-child, :last-child)::before { transform: scale(0.55); }
-.pswp__dots button:focus-visible { outline: 2px solid var(--gelb); outline-offset: -2px; border-radius: 50%; }
-/* Windows high contrast: backgrounds are dropped there, so the dots use the system's colours. */
+.pswp button:focus-visible { outline: 2px solid var(--gelb); outline-offset: -2px; }
+.pswp__dots button:focus-visible { border-radius: 50%; }
+/* Windows high contrast: backgrounds are dropped there, so the dots use the system's colours. The icon keeps its own. */
 @media (forced-colors: active) {
+  .photo-open::before { forced-color-adjust: none; }
   .pswp__dots button::before { background: CanvasText; }
   .pswp__dots button[aria-current]::before { background: Highlight; }
 }

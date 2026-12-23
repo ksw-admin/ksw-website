@@ -14,6 +14,8 @@ type Text = (typeof TEXT)['de'];
 const captionOf = (img: HTMLImageElement) => (img.alt === 'placeholder' ? '' : img.alt.trim());
 
 export function initPhotoLightbox(selector: string) {
+  // Reloaded with a photo open: take out the history entry from closeOnBack, or the next back would do nothing.
+  if (history.state?.photo) history.back();
   // Linked photos (album tiles) keep their link. The cover photo (in the figure) comes first, then the report's.
   const photos = [...document.querySelectorAll<HTMLImageElement>(selector)]
     .filter((img) => !img.closest('a, button'))
@@ -33,7 +35,7 @@ export function initPhotoLightbox(selector: string) {
   });
 }
 
-let busy = false;
+let busy = false; // from the tap until the photo is closed: a second Enter must not open a second view
 
 async function open(photos: HTMLImageElement[], index: number, t: Text) {
   if (busy) return;
@@ -78,14 +80,15 @@ async function open(photos: HTMLImageElement[], index: number, t: Text) {
       pswp.element?.setAttribute('aria-label', t.title);
       pswp.element?.setAttribute('aria-modal', 'true');
     });
+    pswp.on('destroy', () => (busy = false));
     closeOnBack(pswp);
     pswp.init();
   } catch {
-    // No network for the library: show the plain photo.
+    // The library did not load: show the plain photo.
+    busy = false;
     location.href = photos[index].src;
   } finally {
     photos[index].parentElement!.classList.remove('is-loading');
-    busy = false;
   }
 }
 
@@ -197,6 +200,11 @@ function addCaptions(pswp: PhotoSwipe) {
     captions.delete(slide);
   });
   pswp.on('zoomPanUpdate', ({ slide }) => place(slide));
+  // An animated zoom only reports its end: hide the caption at the start.
+  pswp.on('beforeZoomTo', ({ destZoomLevel }) => {
+    const slide = pswp.currSlide;
+    if (slide && destZoomLevel > slide.zoomLevels.initial * 1.02) captions.get(slide)?.classList.add('is-zoomed');
+  });
   // While opening and closing, the photo grows out of (shrinks into) the small one. The caption would travel with it:
   // it is only shown while the photo is in place (global.css, .is-in-place).
   pswp.on('openingAnimationEnd', () => {
