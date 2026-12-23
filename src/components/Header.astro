@@ -22,7 +22,6 @@ const languages = (['de', 'en'] as const).map((code) => ({
   current: code === lang,
   href: alternate?.[code] ?? (code === 'de' ? dePath : `/en${dePath}`),
 }));
-const path = reqPath;
 // "Startseite" only in the mobile menu: on desktop the logo and title right next to the links already lead home.
 const links = [
   { href: '/', label: t('nav.home'), home: true },
@@ -50,7 +49,7 @@ const links = [
           {
             links.map((l) => (
               <li class:list={{ 'mobile-only': 'home' in l }}>
-                <a class="link" href={l.href} aria-current={('home' in l ? path === l.href : path.startsWith(l.href)) ? 'page' : undefined}>{l.label}</a>
+                <a class="link" href={l.href} aria-current={('home' in l ? reqPath === l.href : reqPath.startsWith(l.href)) ? 'page' : undefined}>{l.label}</a>
               </li>
             ))
           }

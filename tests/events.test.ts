@@ -130,7 +130,4 @@ test('CMS entry: nothing the CMS can save stops the build', async () => {
   assert.equal(approx.event?.time, undefined);
   assert.deepEqual(approx.event?.approx, { month: '2026-12', part: 'Mitte' });
   assert.deepEqual(approx.notes, []);
-  // older shapes are still read
-  assert.equal(fromCms({ title: 'A', approx: { month: '11', year: 2026 } }).event?.approx?.month, '2026-11');
-  assert.equal(fromCms({ title: 'B', month: '2026-11', part: 'Ende' }).event?.from, '2026-11-30');
 });

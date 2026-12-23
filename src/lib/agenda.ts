@@ -11,7 +11,7 @@ export type AgendaTraining = { slot: FeedSlot; off: boolean };
 export type AgendaDay = {
   date: string;
   training: AgendaTraining[];
-  /** Closures touching this day (at least one group's training falls out, or the closure covers a training-free day). */
+  /** Closures that cancel training on this day. */
   closures: Closure[];
   /** Dates on this day; a multi-day date appears on each of its days. */
   events: SiteEvent[];

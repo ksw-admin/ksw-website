@@ -3,7 +3,8 @@
 // so the text stays readable anywhere (GitHub, an old build: just a link). The Markdown plugin turns such a
 // paragraph (src/lib/markdown-blocks.ts) into the click-to-load player of the home page (no request to Google before the click; script and
 // styles: PostPage.astro / global.css .yt-embed). CMS: editor component "Video" in src/admin/preview.ts.
-// Pure functions, no dependencies (also bundled into the CMS preview).
+// Pure functions (also bundled into the CMS preview).
+import { escapeHtml } from './text.ts';
 
 /** The 11-character video id from any usual YouTube link (watch, youtu.be, shorts, embed, nocookie), else null. */
 export function youtubeId(url: string): string | null {
@@ -16,12 +17,10 @@ export function youtubeId(url: string): string | null {
 /** The Markdown line the CMS writes. */
 export const videoLine = (id: string, title: string) => `[Video: ${title.trim() || 'Video'}](https://www.youtube.com/watch?v=${id})`;
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** Player placeholder HTML (German and English labels: the page language decides via the lang of the text). */
 export function videoHtml(id: string, title: string, lang: 'de' | 'en' = 'de'): string {
   const de = lang === 'de';
-  const t = esc(title);
+  const t = escapeHtml(title);
   return (
     `<figure class="yt-embed" data-yt="${id}" data-title="${t}">` +
     `<button type="button" class="yt-play"><span class="play-icon" aria-hidden="true"></span><span class="yt-text">` +

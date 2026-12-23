@@ -1,4 +1,4 @@
-// Photo blocks in Markdown reports (CMS editor components in src/admin/preview.ts). Pure functions, no dependencies.
+// Photo blocks in Markdown reports (CMS editor components in src/admin/preview.ts). Pure functions.
 //
 // Fotoreihe (2 to 4 photos side by side), plain Markdown inside an HTML wrapper, so Astro still optimizes the photos:
 //   <div class="photo-row">
@@ -12,6 +12,8 @@
 // Fotoalbum (tile linking to an album, like the gallery on the discipline pages), a linked photo on its own line:
 //   [![Fotoalbum: New Generation Turnier](images/cover.jpg)](https://www.flickr.com/photos/…)
 // The Markdown plugin (src/lib/markdown-blocks.ts) turns it into the tile; without it, it is just a clickable photo.
+
+import { escapeHtml } from './text.ts';
 
 /** The part of a Markdown (mdast) node the block detection reads. */
 export type MdNode = { type: string; url?: string; alt?: string | null; value?: string; children?: readonly MdNode[] };
@@ -29,13 +31,11 @@ export function albumOfParagraph(children: readonly Node[]): { url: string; titl
   return { url: link.url, title: (image.alt ?? '').replace(ALBUM, '').trim() || 'Fotoalbum', link, image };
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** Text under the album photo: title, and where the album is ("auf Flickr" when it is Flickr). */
 export function albumLabelHtml(title: string, url: string, lang: 'de' | 'en' = 'de'): string {
   const flickr = /(^|\.)flickr\.com$/.test(new URL(url).hostname) || /flic\.kr$/.test(new URL(url).hostname);
   const where = lang === 'de' ? (flickr ? 'Alle Fotos auf Flickr' : 'Alle Fotos im Album') : flickr ? 'All photos on Flickr' : 'All photos in the album';
-  return `<span class="album-text"><strong>${esc(title)}</strong><span>${where}</span></span>`;
+  return `<span class="album-text"><strong>${escapeHtml(title)}</strong><span>${where}</span></span>`;
 }
 
 /** The Markdown the CMS writes for a photo row (photos one per line, inside the wrapper). */

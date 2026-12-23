@@ -1,6 +1,12 @@
 // Pure text rules for posts (no Astro imports, so `npm test` can load this file directly).
 
-/** Text longer than this (or a Markdown body) gets an own page. Keep in sync with the CMS preview in src/pages/admin/index.astro. */
+/** Text for use inside HTML. */
+export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Start of a text for lists, cut at a word (site list and CMS preview). */
+export const teaser = (s: string) => (s.length > 220 ? s.slice(0, 217).replace(/\s+\S*$/, '') + ' …' : s);
+
+/** Text longer than this (or a Markdown body) gets an own page. Also used by the CMS preview (src/admin/preview.ts). */
 export const PAGE_MIN_CHARS = 500;
 
 /**
@@ -33,8 +39,19 @@ export function isVisible(post: { featured?: boolean; tags?: string[] }): boolea
   return (post.tags ?? []).includes('featured');
 }
 
-/** True if a Markdown body has real content (HTML comments from the old editor don't count). */
-export const hasRealBody = (body: string | undefined) => (body ?? '').replace(/<!--.*?-->/gs, '').trim().length > 0;
+/** Markdown without HTML comments: internal notes ("Quelle: …") and marks of the old editor. */
+const withoutComments = (md: string) => md.replace(/<!--.*?-->/gs, '');
+
+/** True if a Markdown body has real content (HTML comments don't count). */
+export const hasRealBody = (body: string | undefined) => withoutComments(body ?? '').trim().length > 0;
+
+/** Markdown answer as plain text (schema.org FAQPage): links keep their text, notes and formatting marks go. */
+export const plainAnswer = (md: string) =>
+  withoutComments(md)
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`#>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /**
  * Does a post get its own detail page?
@@ -42,7 +59,6 @@ export const hasRealBody = (body: string | undefined) => (body ?? '').replace(/<
  * - otherwise only posts with a long text (Markdown body, or a description over PAGE_MIN_CHARS).
  */
 export function decideHasPage(post: {
-  collection: 'news';
   override?: boolean;
   description: string;
   body?: string;

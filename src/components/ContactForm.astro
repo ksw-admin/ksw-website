@@ -5,6 +5,7 @@
  * by email. Nothing is shown on the site. Same look as the FAQ question form. German and English share the form
  * name, so both land in the same Netlify form.
  */
+import '../styles/form.css';
 import { localePath, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -15,7 +16,7 @@ const needContact = de
   : 'Please give an email address or a phone number, so we can reply.';
 ---
 
-<section class="band contact-form" id="nachricht">
+<section class="band form-band" id="nachricht">
   <div class="wrap">
     <h2>{de ? 'Nachricht schreiben' : 'Write a message'}</h2>
     <p class="intro">{de ? 'Lieber schreiben als anrufen? Die Nachricht geht direkt an Peter Griepentrog. Für eine Antwort bitte E-Mail-Adresse oder Telefonnummer angeben.' : 'Prefer writing to calling? The message goes straight to Peter Griepentrog. For a reply, please give an email address or a phone number.'}</p>
@@ -51,17 +52,3 @@ const needContact = de
   mail?.addEventListener('input', () => mail.setCustomValidity(''));
   tel?.addEventListener('input', () => mail?.setCustomValidity(''));
 </script>
-
-<style>
-  .contact-form { padding-block: var(--space-section); background: var(--card); border-top: 1px solid var(--linie); }
-  h2 { font-size: var(--fs-sub); }
-  .intro { margin-top: 8px; max-width: 60ch; color: var(--stein); }
-  form { margin-top: 20px; display: grid; gap: 6px; max-width: 40rem; }
-  label { font-weight: 700; margin-top: 10px; }
-  textarea, input { font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--fg); border-radius: 4px; padding: 10px 12px; width: 100%; }
-  textarea { resize: vertical; min-height: 8rem; }
-  textarea:focus-visible, input:focus-visible { outline: 3px solid var(--gelb); outline-offset: 1px; }
-  .btn { justify-self: start; margin-top: 16px; }
-  .note { font-size: var(--fs-meta); color: var(--stein); margin-top: 6px; }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-</style>

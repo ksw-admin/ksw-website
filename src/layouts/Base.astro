@@ -106,7 +106,8 @@ const beta = isBetaBuild();
     <link rel="apple-touch-icon" href="/images/icons/apple-icon-180.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="google-site-verification" content="Mqsxt2K_Gilpo3g4d8fLzYVDDlcBzGOVZjrGxTFG14w" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {/* "<" escaped: a "</script>" in a CMS text would end the block early. */}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     {beta && <BetaSwitch />}

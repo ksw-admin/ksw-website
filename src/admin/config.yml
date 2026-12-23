@@ -150,7 +150,7 @@ collections:
         fields:
           - { label: Vorschaubild, name: image, widget: image, choose_url: false }
           - { label: Titel, name: link_text, widget: string, hint: z.B. Gürtelprüfung 2026 }
-          - { label: Link zum Album (Flickr), name: link, widget: string, pattern: ['^https?://', 'Bitte eine vollständige Adresse mit https:// eingeben'] }
+          - { label: Link zum Album (Flickr), name: link, widget: string, pattern: ['^https?://\S+$', 'Bitte eine vollständige Adresse mit https:// eingeben'] }
 
   - name: faq
     label: FAQ
@@ -215,7 +215,7 @@ collections:
       - { label: Straße, name: adresse_1, widget: string, required: false }
       - { label: PLZ und Ort, name: adresse_2, widget: string, required: false }
       - { label: Telefon, name: telefon, widget: string, required: false }
-      - { label: Website, name: link, widget: string, required: false }
+      - { label: Website, name: link, widget: string, required: false, pattern: ['^(https?://\S+)?$', 'Vollständige Adresse mit https://'] }
       - { label: Logo, name: image, widget: image, required: false, choose_url: false }
       - { label: Logo-Beschreibung, name: image_text, widget: string, required: false }
 
@@ -269,7 +269,7 @@ collections:
             widget: list
             summary: '{{fields.id}}: {{fields.from}}–{{fields.to}}'
             fields:
-              - { label: Kennung, name: id, widget: string, hint: 'Eindeutig, ohne Leerzeichen, z.B. ksw-9-11' }
+              - { label: Kennung, name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Nur Kleinbuchstaben, Ziffern und Bindestriche, z.B. ksw-9-11'], hint: 'Jede Kennung nur einmal, z.B. ksw-9-11' }
               - label: Kampfkunst
                 name: discipline
                 widget: select
@@ -286,8 +286,8 @@ collections:
                   - { label: Freitag, value: fr }
                   - { label: Samstag, value: sa }
                   - { label: Sonntag, value: so }
-              - { label: Von, name: from, widget: string, pattern: ['^\d{2}:\d{2}$', 'Format HH:MM, z.B. 18:30'] }
-              - { label: Bis, name: to, widget: string, pattern: ['^\d{2}:\d{2}$', 'Format HH:MM, z.B. 19:30'] }
+              - { label: Von, name: from, widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Format HH:MM, z.B. 18:30'] }
+              - { label: Bis, name: to, widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Format HH:MM, z.B. 19:30'], hint: 'Muss nach „Von“ liegen, sonst fehlt die Gruppe auf der Website.' }
               - { label: Alter von, name: ageMin, widget: number, value_type: int, required: false }
               - { label: Alter bis, name: ageMax, widget: number, value_type: int, required: false, hint: 'Leer = „ab … Jahre“ (keine Obergrenze)' }
               - { label: Hinweis, name: note, widget: string, required: false }
@@ -322,8 +322,8 @@ collections:
                   - { label: Monat, name: month, widget: select, required: false, options: __APPROX_MONTH_OPTIONS__ }
                   - { label: Teil des Monats, name: part, widget: select, required: false, options: [Anfang, Mitte, Ende], hint: 'Optional: „Mitte Dezember“ statt „Dezember“.' }
               - { label: Bis (mehrtägig), name: to, widget: datetime, date_format: DD.MM.YYYY, time_format: false, format: YYYY-MM-DD, picker_utc: true, required: false }
-              - { label: Uhrzeit, name: time, widget: string, required: false, pattern: ['^(\d{2}:\d{2})?$', 'Format HH:MM, z.B. 10:00'], hint: 'z.B. 10:00. Leer = ganztägig.' }
-              - { label: Uhrzeit bis, name: time_to, widget: string, required: false, pattern: ['^(\d{2}:\d{2})?$', 'Format HH:MM, z.B. 16:00'], hint: 'Leer = im Kalender zwei Stunden.' }
+              - { label: Uhrzeit, name: time, widget: string, required: false, pattern: ['^(([01]\d|2[0-3]):[0-5]\d)?$', 'Format HH:MM, z.B. 10:00'], hint: 'z.B. 10:00. Leer = ganztägig.' }
+              - { label: Uhrzeit bis, name: time_to, widget: string, required: false, pattern: ['^(([01]\d|2[0-3]):[0-5]\d)?$', 'Format HH:MM, z.B. 16:00'], hint: 'Leer = im Kalender zwei Stunden.' }
               - { label: Titel, name: title, widget: string, hint: 'z.B. „New Generation Turnier“' }
               - { label: Titel Englisch, name: title_en, widget: string, required: false }
               - label: Art
@@ -332,7 +332,7 @@ collections:
                 required: false
                 options: [Turnier, Prüfung, Seminar, Verein]
               - { label: Ort, name: place, widget: string, required: false, hint: 'z.B. „Arnsberg, Sporthalle Große Wiese“' }
-              - { label: Link, name: link, widget: string, required: false, pattern: ['^(https?://.+)?$', 'Vollständige Adresse mit https://'], hint: 'Optional: Ausschreibung oder Veranstalter.' }
+              - { label: Link, name: link, widget: string, required: false, pattern: ['^(https?://\S+)?$', 'Vollständige Adresse mit https://'], hint: 'Optional: Ausschreibung oder Veranstalter.' }
               - { label: Bericht, name: report, widget: relation, collection: news, value_field: '{{slug}}', search_fields: [title], display_fields: [title], required: false, hint: 'Nach dem Termin: den Beitrag unter „Aktuelles“ auswählen. Auf der Kalender-Seite unter „Früher“ führt der Termin dann zum Bericht.' }
               - { label: Abgesagt, name: cancelled, widget: boolean, required: false, default: false, hint: 'Bleibt bis zum Datum durchgestrichen mit „Abgesagt“ stehen und wird im Kalender-Abo als abgesagt markiert. Nicht löschen, sonst merkt es niemand.' }
 
@@ -416,7 +416,7 @@ collections:
           - { label: Kurzname, name: shortName, widget: string }
           - { label: Beschreibung (für Google), name: description, widget: string }
           - { label: Ansprechpartner, name: contactName, widget: string }
-          - { label: E-Mail, name: email, widget: string }
+          - { label: E-Mail, name: email, widget: string, pattern: ['^[^\s@]+@[^\s@]+\.[^\s@]+$', 'Vollständige E-Mail-Adresse'] }
           - label: Telefonnummern
             name: phones
             widget: list
@@ -432,7 +432,7 @@ collections:
               - { label: Straße, name: street, widget: string }
               - { label: Zusatz, name: note, widget: string, required: false }
               - { label: PLZ und Ort, name: city, widget: string }
-              - { label: Link zur Karte (OpenStreetMap), name: osm, widget: string }
+              - { label: Link zur Karte (OpenStreetMap), name: osm, widget: string, pattern: ['^https?://\S+$', 'Vollständige Adresse mit https://'] }
               - label: Position (für Google)
                 name: geo
                 widget: object
@@ -462,7 +462,7 @@ collections:
             summary: '{{fields.name}}'
             fields:
               - { label: Name, name: name, widget: string, hint: z.B. Instagram }
-              - { label: Adresse, name: url, widget: string }
+              - { label: Adresse, name: url, widget: string, pattern: ['^https?://\S+$', 'Vollständige Adresse mit https://'] }
               - { label: Linktext, name: label, widget: string, required: false, hint: 'z.B. „Fotoalben auf Flickr“' }
           - label: Website-Credit (Fußzeile)
             name: credit
@@ -470,7 +470,7 @@ collections:
             collapsed: true
             fields:
               - { label: Text, name: text, widget: string, default: 'Website: Jonah L.' }
-              - { label: Link, name: url, widget: string, required: false, pattern: ['^(https?://.+)?$', 'Vollständige Adresse mit https://'], hint: 'Optional, z.B. ein LinkedIn-Profil. Leer = kein Link.' }
+              - { label: Link, name: url, widget: string, required: false, pattern: ['^(https?://\S+)?$', 'Vollständige Adresse mit https://'], hint: 'Optional, z.B. ein LinkedIn-Profil. Leer = kein Link.' }
           - { label: Kalender-Abo der Trainingszeiten, name: calendar, widget: boolean, default: true, required: false, hint: 'An: Abo-Links (Google Kalender, iPhone/Mac/Outlook) auf der Kalender-Seite, ohne Kalender-Seite unter dem Wochenplan, und die Kalender-Dateien unter /calendar/. Aus: nichts davon, auch die FAQ-Antwort zum Kalender ist ausgeblendet. Ausfälle stehen weiter oben auf der Website.' }
           - { label: Kalender-Seite, name: calendarPage, widget: boolean, default: false, required: false, hint: 'An: Seite /dates/ mit Training, Ausfällen und Terminen der nächsten Wochen, nach Gruppe filterbar; Links dorthin unter dem Wochenplan und bei „Demnächst“; die Abo-Links stehen dann nur dort. Aus: die Seite gibt es nicht, die Abo-Links stehen wieder unter dem Wochenplan (dann in der FAQ-Antwort „Kalender“ den Satz zu den Links anpassen).' }
           - { label: Kontaktformular auf der Kontaktseite, name: contactForm, widget: boolean, default: false, required: false, hint: 'An: Unter Telefon und Adresse steht ein Formular (Name, E-Mail oder Telefon, Nachricht). Nachrichten: Netlify › Forms › kontakt, Benachrichtigung dort einstellen.' }
@@ -487,9 +487,9 @@ collections:
             widget: object
             required: false
             fields:
-              - { label: Videodatei (MP4), name: src, widget: file, required: false, media_folder: /public/video, public_folder: /video, hint: 'Bitte kein Video direkt vom Handy hochladen: Handys speichern meist im Format HEVC, das nicht alle Browser abspielen, und die Dateien sind sehr groß. Neues Video an Jonah schicken, er wandelt es um (MP4/H.264, 720 px, unter 25 MB). Hat Vorrang vor der YouTube-ID.' }
+              - { label: Videodatei (MP4), name: src, widget: file, required: false, pattern: ['\.mp4$', 'Nur MP4-Dateien'], media_folder: /public/video, public_folder: /video, hint: 'Bitte kein Video direkt vom Handy hochladen: Handys speichern meist im Format HEVC, das nicht alle Browser abspielen, und die Dateien sind sehr groß. Neues Video an Jonah schicken, er wandelt es um (MP4/H.264, 720 px, unter 25 MB). Hat Vorrang vor der YouTube-ID.' }
               - { label: Vorschaubild, name: poster, widget: image, required: false, media_folder: /public/video, public_folder: /video, hint: 'Standbild, das vor dem Abspielen zu sehen ist. Gleiches Seitenverhältnis wie das Video.' }
-              - { label: Untertitel (WebVTT), name: captions, widget: file, required: false, media_folder: /public/video, public_folder: /video, hint: 'Untertitel zur Videodatei als .vtt-Datei (deutsch). Besucher schalten sie im Player ein.' }
+              - { label: Untertitel (WebVTT), name: captions, widget: file, required: false, pattern: ['\.vtt$', 'Nur VTT-Dateien'], media_folder: /public/video, public_folder: /video, hint: 'Untertitel zur Videodatei als .vtt-Datei (deutsch). Besucher schalten sie im Player ein.' }
               - { label: Online seit, name: uploaded, widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'DD.MM.YYYY', time_format: false, picker_utc: true, default: '', hint: 'Tag, an dem die Videodatei auf die Website kam. Damit kann Google das Video in der Suche zeigen. Bei einem neuen Video ändern.' }
-              - { label: YouTube-ID, name: youtubeId, widget: string, required: false, hint: 'Nur wenn keine Videodatei gesetzt ist: die 11 Zeichen nach „watch?v=“ in der YouTube-Adresse' }
+              - { label: YouTube-ID, name: youtubeId, widget: string, required: false, pattern: ['^([\w-]{11})?$', 'Nur die 11 Zeichen nach „watch?v=“, nicht die ganze Adresse'], hint: 'Nur wenn keine Videodatei gesetzt ist: die 11 Zeichen nach „watch?v=“ in der YouTube-Adresse' }
               - { label: Titel, name: title, widget: string, hint: 'Für Screenreader; die Überschrift über dem Video steht unter „Startseite“.' }

@@ -4,7 +4,7 @@
 // - look comes from the site's own global.css and Archivo font, layout CSS below uses the site's tokens.
 // The only thing written twice is the layout of the list row and the post page (NewsLedger.astro, PostPage.astro).
 // The exact result is the Netlify deploy preview of a draft ("Vorschau ansehen" in the CMS).
-import { cleanParagraphs, decideHasPage, isVisible, PAGE_MIN_CHARS } from '../lib/text';
+import { cleanParagraphs, decideHasPage, isVisible, PAGE_MIN_CHARS, teaser } from '../lib/text';
 import { videoHtml, videoLine, youtubeId } from '../lib/youtube';
 import { albumLabelHtml, albumLine, photoRowBlock, photoRowFields } from '../lib/blocks';
 import siteCss from '../styles/global.css?inline';
@@ -78,9 +78,7 @@ const fmt = (v: unknown, long = false) => {
 // ("images/…") into an address the browser can load; the preview redraws itself once the photo has arrived.
 type GetAsset = (path: string) => unknown;
 
-const teaser = (s: string) => (s.length > 220 ? s.slice(0, 217).replace(/\s+\S*$/, '') + ' …' : s);
-
-function postPreview(collection: 'news') {
+function postPreview() {
   return createClass({
     render() {
       const data: Imm = this.props.entry.get('data');
@@ -93,7 +91,7 @@ function postPreview(collection: 'news') {
       const body = String(get('body') ?? '');
       const choice = get('page') ?? 'auto';
       const override = choice === 'ja' ? true : choice === 'nein' ? false : choice === true || choice === false ? choice : undefined;
-      const hasPage = decideHasPage({ collection, override, description: text, body });
+      const hasPage = decideHasPage({ override, description: text, body });
       const tags = get('tags');
       const featured = get('featured');
       // No switch and no old tags here (an English entry without the German data): the German entry decides on the
@@ -220,7 +218,7 @@ CMS.registerEditorComponent({
   },
 });
 
-CMS.registerPreviewTemplate('news', postPreview('news'));
+CMS.registerPreviewTemplate('news', postPreview());
 
 // config.yml is loaded and merged with this. Local mode (`npm run cms` on localhost) has no drafts: save directly there.
 const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);

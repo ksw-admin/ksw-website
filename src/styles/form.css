@@ -1,0 +1,13 @@
+/* The two Netlify forms (contact page, question form under the FAQ): same band, same fields. */
+.form-band { padding-block: var(--space-section); background: var(--card); border-top: 1px solid var(--linie); }
+.form-band h2 { font-size: var(--fs-sub); }
+.form-band .intro { margin-top: 8px; max-width: 60ch; color: var(--stein); }
+.form-band form { margin-top: 20px; display: grid; gap: 6px; max-width: 40rem; }
+.form-band label { font-weight: 700; margin-top: 10px; }
+.form-band :is(textarea, input) { font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--fg); border-radius: 4px; padding: 10px 12px; width: 100%; }
+.form-band textarea { resize: vertical; min-height: 8rem; }
+.form-band :is(textarea, input):focus-visible { outline: 3px solid var(--gelb); outline-offset: 1px; }
+.form-band .btn { justify-self: start; margin-top: 16px; }
+.form-band .note { font-size: var(--fs-meta); color: var(--stein); margin-top: 6px; }
+/* Trap field for spam bots: off screen, not display: none (bots skip that). */
+.form-band .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

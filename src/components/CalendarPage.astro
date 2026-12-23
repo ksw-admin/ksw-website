@@ -22,8 +22,9 @@ import { googleCalendarUrl, webcalUrl } from '../lib/calendar-links';
 import { getClosures } from '../lib/closures-data';
 import { getEvents, getPastEvents } from '../lib/events-data';
 import { approxInWeek, buildAgenda, byWeek, disciplineLines, mondayOf, weekLabel } from '../lib/agenda';
-import { headline, textOf, type Closure } from '../lib/closures';
+import { closureTitle, headline, textOf, type Closure } from '../lib/closures';
 import { addDays, todayInGermany } from '../lib/dates';
+import { DISCIPLINE_SLUGS } from '../lib/discipline-slugs';
 import { lastDay, whenOf } from '../lib/events';
 import { site } from '../lib/site';
 import { getPosts } from '../lib/posts';
@@ -62,12 +63,11 @@ const dayLabel = (d: string) => whenOf({ from: d, title: '' }, lang, thisYear);
 const closureGroups = (c: Closure) => c.groups ?? 'alle';
 
 type Day = (typeof weeks)[number]['days'][number];
-const DISCIPLINES = ['kuksoolwon', 'taichi'] as const;
 const totalOf = (disc: string) => slots.filter((s) => s.discipline === disc).length;
 /** All-groups view: one line per discipline (src/lib/agenda.ts) with its label. Disciplines shown "singly" are left
  *  out here: their groups render as single lines (mixedOf below). */
 function summaries(d: Day) {
-  return disciplineLines(d, DISCIPLINES).flatMap((l) => {
+  return disciplineLines(d, DISCIPLINE_SLUGS).flatMap((l) => {
     if (l.singly) return [];
     const base = disciplineName(l.discipline, lang);
     const label = l.only
@@ -87,7 +87,7 @@ const KINDS = [
 ] as const;
 const kindKey = (e: { kind?: string }) => KINDS.find((k) => k.kind === e.kind)?.key ?? 'other';
 const kindsPresent = KINDS.filter((k) => [...past, ...events].some((e) => kindKey(e) === k.key));
-const mixedOf = (d: Day) => new Set(disciplineLines(d, DISCIPLINES).filter((l) => l.singly).map((l) => l.discipline));
+const mixedOf = (d: Day) => new Set(disciplineLines(d, DISCIPLINE_SLUGS).filter((l) => l.singly).map((l) => l.discipline));
 
 const google = (feed: string) => googleCalendarUrl(Astro.site!.host, feed);
 const webcal = (feed: string) => webcalUrl(Astro.site!.host, feed);
@@ -184,7 +184,7 @@ const title = de ? 'Kalender' : 'Calendar';
                     ))}
                     {d.closures.map((c) => (
                       <li class="closure" data-groups={closureGroups(c)}>
-                        <strong>{headline({ ...c, from: d.date, to: d.date }, lang).replace(/ am .*| on .*/, '')}</strong>: {textOf(c, lang)}
+                        <strong>{closureTitle(c, lang)}</strong>: {textOf(c, lang)}
                       </li>
                     ))}
                     {summaries(d).map((s) => (

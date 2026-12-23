@@ -1,16 +1,11 @@
 // schema.org data for local search ("Kampfsport Kinder Rheinhausen", "Tai Chi Duisburg").
-import { site, primaryPhone } from './site';
+import { site, primaryPhone, telHref } from './site';
 import type { Slot } from './schedule';
 import type { Post } from './posts';
 import { getConduct } from './conduct';
 
 const SITE_URL = 'https://www.kuk-sool-won-griepentrog.de';
 const DAY_URI = { mo: 'Monday', di: 'Tuesday', mi: 'Wednesday', do: 'Thursday', fr: 'Friday', sa: 'Saturday', so: 'Sunday' } as const;
-
-const intlPhone = (v: string) => {
-  const d = v.replace(/[^\d]/g, '');
-  return d.startsWith('0') ? '+49 ' + d.slice(1) : '+' + d;
-};
 
 /** The master as one entity (same @id everywhere): founder of the academy, author of the posts. Facts from site.json. */
 export function personLd() {
@@ -116,7 +111,7 @@ export function organizationLd(slots: Slot[]) {
     url: SITE_URL + '/',
     logo: `${SITE_URL}/images/icons/manifest-icon-512.png`,
     image: `${SITE_URL}/og/default.jpg`,
-    telephone: intlPhone(primaryPhone.value),
+    telephone: telHref(primaryPhone.value).replace('tel:', ''),
     email: site.email,
     address: {
       '@type': 'PostalAddress',

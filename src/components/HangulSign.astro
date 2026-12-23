@@ -5,7 +5,9 @@
  * data-sign as generated content (global.css .hangul::before), hidden from screen readers.
  * Used on the home page (DisciplinePaths) and the discipline pages (CategoryPage).
  */
-interface Props { discipline: 'kuksoolwon' | 'taichi' }
+import type { DisciplineSlug } from '../lib/discipline-slugs';
+
+interface Props { discipline: DisciplineSlug }
 const { discipline } = Astro.props;
 const taichi = discipline === 'taichi';
 ---

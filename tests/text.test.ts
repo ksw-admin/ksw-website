@@ -1,7 +1,7 @@
 // Run: npm test. Texts are real CMS descriptions (shortened where the length doesn't matter).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanParagraphs, decideHasPage, hasRealBody, PAGE_MIN_CHARS } from '../src/lib/text.ts';
+import { cleanParagraphs, decideHasPage, hasRealBody, PAGE_MIN_CHARS, plainAnswer } from '../src/lib/text.ts';
 
 test('joins a line that was only wrapped mid-sentence', () => {
   // World Martial Arts Championship 2026: "bedankt sich bei" / "den Coach"
@@ -61,18 +61,18 @@ test('a Markdown body counts only with real content', () => {
 });
 
 test('own page: short news stay in the list', () => {
-  assert.equal(decideHasPage({ collection: 'news', description: 'Am 29.05 fand die Gürtelprüfung statt.' }), false);
+  assert.equal(decideHasPage({ description: 'Am 29.05 fand die Gürtelprüfung statt.' }), false);
 });
 
 test('own page: long description or a body gives a page', () => {
-  assert.equal(decideHasPage({ collection: 'news', description: 'x'.repeat(PAGE_MIN_CHARS + 1) }), true);
-  assert.equal(decideHasPage({ collection: 'news', description: 'x'.repeat(PAGE_MIN_CHARS) }), false);
-  assert.equal(decideHasPage({ collection: 'news', description: 'kurz', body: 'Langer Bericht.' }), true);
+  assert.equal(decideHasPage({ description: 'x'.repeat(PAGE_MIN_CHARS + 1) }), true);
+  assert.equal(decideHasPage({ description: 'x'.repeat(PAGE_MIN_CHARS) }), false);
+  assert.equal(decideHasPage({ description: 'kurz', body: 'Langer Bericht.' }), true);
 });
 
 test('own page: the CMS choice wins in both directions', () => {
-  assert.equal(decideHasPage({ collection: 'news', override: true, description: 'kurz' }), true);
-  assert.equal(decideHasPage({ collection: 'news', override: false, description: 'x'.repeat(900) }), false);
+  assert.equal(decideHasPage({ override: true, description: 'kurz' }), true);
+  assert.equal(decideHasPage({ override: false, description: 'x'.repeat(900) }), false);
 });
 
 test('visibility: the CMS switch wins, otherwise the old "featured" tag decides', async () => {
@@ -82,4 +82,8 @@ test('visibility: the CMS switch wins, otherwise the old "featured" tag decides'
   assert.equal(isVisible({ tags: ['articles', 'featured'] }), true); // old site: tagged = shown
   assert.equal(isVisible({ tags: ['articles'] }), false); // old site: untagged = not shown
   assert.equal(isVisible({}), false);
+});
+
+test('FAQ answer for search engines: no internal notes, no Markdown marks', () => {
+  assert.equal(plainAnswer('<!-- Quelle: x.\nOffen für Peter. -->\n\nJa. **Wann**, steht im [Wochenplan](/#schedule).'), 'Ja. Wann, steht im Wochenplan.');
 });
