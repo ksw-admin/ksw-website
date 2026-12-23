@@ -5,10 +5,12 @@ import VideoEmbeds from './VideoEmbeds.astro';
 import PhotoLightbox from './PhotoLightbox.astro';
 import BackLink from './BackLink.astro';
 import PostCta from './PostCta.astro';
+import NewsLedger from './NewsLedger.astro';
 import { site } from '../lib/site';
 import Base from '../layouts/Base.astro';
 import Medals from './Medals.astro';
-import type { Post } from '../lib/posts';
+import { getPosts, type Post } from '../lib/posts';
+import { readNext } from '../lib/post-lists';
 import { articleLd, breadcrumbLd } from '../lib/seo';
 import { useTranslations, localePath } from '../i18n/ui';
 import { capWidth } from '../lib/images';
@@ -24,6 +26,7 @@ const fmt = new Intl.DateTimeFormat(post.lang === 'de' ? 'de-DE' : 'en-GB', { da
 // News keep the whole report in "description" (old CMS form had no body field).
 const paragraphs = post.paragraphs;
 const t = useTranslations(post.lang);
+const next = readNext(await getPosts(post.lang), post);
 const jsonLd = [
   articleLd(post),
   ...(post.href
@@ -74,6 +77,12 @@ const jsonLd = [
       </div>
       <PhotoLightbox />
       {site.postCta && <PostCta lang={post.lang} />}
+      {next.length > 0 && (
+        <section class="next">
+          <h2>{post.lang === 'de' ? 'Weitere Beiträge' : 'More posts'}</h2>
+          <NewsLedger posts={next} lang={post.lang} level={3} />
+        </section>
+      )}
       <BackLink lang={post.lang} place="back" />
     </div>
   </article>
@@ -86,6 +95,8 @@ const jsonLd = [
   .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 32px; align-items: start; }
   /* Short text keeps its line breaks (old CMS texts); the Markdown report below is formatted by Astro. */
   .desc { white-space: pre-line; }
+  .next { margin-top: var(--space-section); }
+  .next h2 { font-size: var(--fs-sub); border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
   figure { margin: 0; }
   figure :global(img) { width: 100%; height: auto; border-radius: 4px; display: block; }
   figcaption { font-size: var(--fs-meta); color: var(--stein); margin-top: 8px; }
