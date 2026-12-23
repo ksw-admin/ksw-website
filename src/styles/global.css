@@ -114,7 +114,7 @@ p { margin: 0; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; }
 :focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 
 /* full-bleed band + centred content */
 .band { padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
@@ -191,6 +191,47 @@ img { max-width: 100%; height: auto; }
 .photo-row > p { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 8px; }
 @media (max-width: 600px) { .photo-row > p { grid-template-columns: 1fr 1fr; } }
 .photo-row img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; display: block; }
+
+/* Photos in a post open large on tap (src/scripts/photo-lightbox.ts puts this link around each photo). */
+.photo-open { position: relative; display: block; width: fit-content; max-width: 100%; border-radius: 4px; cursor: zoom-in; }
+.photo-open img { display: block; }
+.photo-row .photo-open, figure .photo-open { width: 100%; }
+/* The corner icon says that a photo opens. Touch screens: always there, they have no zoom cursor. With a mouse: only
+   on the photo under the pointer or in keyboard focus. */
+.photo-open::before {
+  content: ''; position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 4px;
+  background: rgb(0 0 0 / 0.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M9.5 2H14v4.5M14 2 9.5 6.5M6.5 14H2V9.5M2 14l4.5-4.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.photo-row .photo-open::before { right: 6px; bottom: 6px; width: 24px; height: 24px; background-size: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .photo-open::before { opacity: 0; transition: opacity 150ms; }
+  .photo-open:is(:hover, :focus-visible)::before { opacity: 1; }
+}
+.photo-open.is-loading::after { content: ''; position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgb(0 0 0 / 0.45); border-top-color: var(--gelb); animation: photo-loading 0.8s linear infinite; }
+@keyframes photo-loading { to { transform: rotate(1turn); } }
+/* The large view: the description under the photo, dots at the bottom. On touch screens PhotoSwipe
+   hides its arrows (they would cover the photo); the dots show that there are more photos. */
+.pswp .pswp__footer { pointer-events: none; } /* swipes and taps beside the dots reach the photo */
+.pswp--ui-visible .pswp__dots button { pointer-events: auto; }
+.pswp__footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; color: #fff; }
+.pswp .pswp__caption { position: absolute; left: 0; right: 0; margin: 0; padding: 10px 16px; pointer-events: none; color: #fff; background: rgb(0 0 0 / 0.7); font-size: 0.95rem; line-height: 1.4; text-align: center; text-wrap: balance; }
+.pswp:not(.is-in-place) .pswp__caption { opacity: 0; transition: none; }
+.pswp .pswp__caption.is-zoomed { opacity: 0; }
+.pswp__dots { display: flex; overflow: hidden; }
+.pswp__dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.pswp__dots button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: 0.5; }
+.pswp__dots button[aria-current]::before { background: var(--gelb); opacity: 1; transform: scale(1.35); }
+/* More photos than dots: the outer dots get smaller, there is more on both sides. */
+.pswp__dots.is-sliding button:is(:nth-child(2), :nth-child(6))::before { transform: scale(0.8); }
+.pswp__dots.is-sliding button:is(:first-child, :last-child)::before { transform: scale(0.55); }
+.pswp button:focus-visible { outline: 2px solid var(--gelb); outline-offset: -2px; }
+.pswp__dots button:focus-visible { border-radius: 50%; }
+/* Windows high contrast: backgrounds are dropped there, so the dots use the system's colours. The icon keeps its own. */
+@media (forced-colors: active) {
+  .photo-open::before { forced-color-adjust: none; }
+  .pswp__dots button::before { background: CanvasText; }
+  .pswp__dots button[aria-current]::before { background: Highlight; }
+}
 
 /* Fotoalbum tile in a report (src/lib/markdown-blocks.ts), like the gallery tiles on the discipline pages. */
 .album-card > a { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 16px; align-items: center; max-width: 34rem; text-decoration: none; color: inherit; }

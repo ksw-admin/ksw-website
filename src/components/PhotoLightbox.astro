@@ -1,0 +1,11 @@
+---
+/**
+ * Photos in a post open large on tap (src/scripts/photo-lightbox.ts): cover photo, photo rows and single photos.
+ * Album tiles keep their link. Styles: global.css (.photo-open, .pswp), because the script builds the elements.
+ */
+---
+
+<script>
+  import { initPhotoLightbox } from '../scripts/photo-lightbox';
+  initPhotoLightbox('[data-photos] img');
+</script>
