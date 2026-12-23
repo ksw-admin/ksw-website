@@ -1,6 +1,12 @@
 // Pure text rules for posts (no Astro imports, so `npm test` can load this file directly).
 
-/** Text longer than this (or a Markdown body) gets an own page. Keep in sync with the CMS preview in src/pages/admin/index.astro. */
+/** Text for use inside HTML. */
+export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Start of a text for lists, cut at a word (site list and CMS preview). */
+export const teaser = (s: string) => (s.length > 220 ? s.slice(0, 217).replace(/\s+\S*$/, '') + ' …' : s);
+
+/** Text longer than this (or a Markdown body) gets an own page. Also used by the CMS preview (src/admin/preview.ts). */
 export const PAGE_MIN_CHARS = 500;
 
 /**
@@ -53,7 +59,6 @@ export const plainAnswer = (md: string) =>
  * - otherwise only posts with a long text (Markdown body, or a description over PAGE_MIN_CHARS).
  */
 export function decideHasPage(post: {
-  collection: 'news';
   override?: boolean;
   description: string;
   body?: string;

@@ -2,8 +2,9 @@
 // (Base.astro), the calendar feeds (src/pages/calendar/) and the tests.
 // Dates are plain "YYYY-MM-DD" strings in German local time (helpers: src/lib/dates.ts).
 import { addDays, MONTHS_SHORT_EN } from './dates.ts';
+import type { DisciplineSlug } from './discipline-slugs.ts';
 
-export type Group = 'alle' | 'kuksoolwon' | 'taichi';
+export type Group = 'alle' | DisciplineSlug;
 /** announce: days before "from" the banner appears (CMS: "Vorher anzeigen (Tage)"); missing = ANNOUNCE_DAYS. */
 export type Closure = { from: string; to?: string; text: string; text_en?: string; groups?: Group; announce?: number };
 
@@ -34,19 +35,23 @@ export const FEED_HISTORY_DAYS = 365;
  *  show training again on past holidays (the EXDATEs would be gone). */
 export const inFeed = (c: Closure, today: string) => endOf(c) >= addDays(today, -FEED_HISTORY_DAYS);
 
-export const affects = (c: Closure, discipline: 'kuksoolwon' | 'taichi') => !c.groups || c.groups === 'alle' || c.groups === discipline;
+export const affects = (c: Closure, discipline: DisciplineSlug) => !c.groups || c.groups === 'alle' || c.groups === discipline;
 
 const dm = (d: string, lang: 'de' | 'en') => {
   const [, m, day] = d.split('-').map(Number);
   return lang === 'de' ? `${day}.${m}.` : `${day} ${MONTHS_SHORT_EN[m - 1]}`;
 };
 
+/** What falls out: "Kein Training" / "Kein Tai Chi" (English likewise). */
+export function closureTitle(c: Closure, lang: 'de' | 'en'): string {
+  if (c.groups === 'taichi') return lang === 'de' ? 'Kein Tai Chi' : 'No Tai Chi';
+  if (c.groups === 'kuksoolwon') return lang === 'de' ? 'Kein Kuk Sool Won' : 'No Kuk Sool Won';
+  return lang === 'de' ? 'Kein Training' : 'No training';
+}
+
 /** "Kein Training vom 20.10. bis 26.10." / "Kein Tai Chi am 3.11." (English likewise). */
 export function headline(c: Closure, lang: 'de' | 'en'): string {
-  const what =
-    c.groups === 'taichi' ? (lang === 'de' ? 'Kein Tai Chi' : 'No Tai Chi')
-    : c.groups === 'kuksoolwon' ? (lang === 'de' ? 'Kein Kuk Sool Won' : 'No Kuk Sool Won')
-    : lang === 'de' ? 'Kein Training' : 'No training';
+  const what = closureTitle(c, lang);
   const end = endOf(c);
   if (end === c.from) return lang === 'de' ? `${what} am ${dm(c.from, lang)}` : `${what} on ${dm(c.from, lang)}`;
   return lang === 'de' ? `${what} vom ${dm(c.from, lang)} bis ${dm(end, lang)}` : `${what} from ${dm(c.from, lang)} to ${dm(end, lang)}`;

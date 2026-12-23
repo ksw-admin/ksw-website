@@ -7,6 +7,7 @@
 import { Image, getImage } from 'astro:assets';
 import Medals from './Medals.astro';
 import { capWidth } from '../lib/images';
+import { teaser } from '../lib/text';
 import type { Post } from '../lib/posts';
 import type { Lang } from '../i18n/ui';
 
@@ -14,7 +15,6 @@ interface Props { posts: Post[]; lang: Lang; /** h2 directly under the page h1 (
 const { posts, lang, level = 3 } = Astro.props;
 const H = (`h${level}`) as 'h2' | 'h3' | 'h4';
 const fmt = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const teaser = (s: string) => (s.length > 220 ? s.slice(0, 217).replace(/\s+\S*$/, '') + ' …' : s);
 const more = lang === 'de' ? 'Weiterlesen' : 'Read more';
 // Posts without an own page: the thumbnail links to a large version (max 1600 px) instead of the phone original.
 const fullSize = new Map(

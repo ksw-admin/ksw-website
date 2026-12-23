@@ -2,8 +2,9 @@
 // once it has a question. Untranslated answers show in German (marked with lang="de").
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n/ui';
-import { splitId } from './posts';
+import type { DisciplineSlug } from './discipline-slugs';
 import { site } from './site';
+import { withEnglish } from './translations';
 
 type Entry = CollectionEntry<'faq'>;
 
@@ -15,20 +16,16 @@ export type Faq = {
   answerEntry: Entry;
   answerLang: Lang;
   /** Discipline pages that also show this question (German entry's show_on). */
-  showOn: ('kuksoolwon' | 'taichi')[];
+  showOn: DisciplineSlug[];
 };
 
 export async function getFaq(lang: Lang): Promise<Faq[]> {
-  const all = await getCollection('faq');
-  const english = new Map(all.filter((e) => e.id.startsWith('en/')).map((e) => [splitId(e.id).slug, e]));
-  return all
-    .filter((e) => e.id.startsWith('de/'))
-    .filter((e) => e.data.requires !== 'calendar' || site.calendar)
-    .map((de) => {
-      const slug = splitId(de.id).slug;
+  return withEnglish(await getCollection('faq'))
+    .filter(({ de }) => de.data.requires !== 'calendar' || site.calendar)
+    .map(({ slug, de, en: translation }) => {
       if (!de.data.question?.trim()) throw new Error(`${de.filePath}: German FAQ entry needs a question.`);
       if (!de.body?.trim()) throw new Error(`${de.filePath}: German FAQ entry needs an answer.`);
-      const en = lang === 'en' ? english.get(slug) : undefined;
+      const en = lang === 'en' ? translation : undefined;
       const q = en?.data.question?.trim();
       const answer = en?.body?.trim() ? en : de;
       return {

@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { Lang } from '../i18n/ui';
+import type { DisciplineSlug } from './discipline-slugs';
 import type { FeedSlot } from './ics';
 
 export const WEEKDAYS = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'] as const;
@@ -25,7 +26,7 @@ export const minutes = (t: string) => {
   return h * 60 + m;
 };
 
-export async function getSchedule(discipline?: 'kuksoolwon' | 'taichi') {
+export async function getSchedule(discipline?: DisciplineSlug) {
   const all = (await getCollection('schedule')).map((e) => e.data);
   const list = discipline ? all.filter((s) => s.discipline === discipline) : all;
   return list.sort((a, b) => WEEKDAYS.indexOf(a.days[0]) - WEEKDAYS.indexOf(b.days[0]) || minutes(a.from) - minutes(b.from));

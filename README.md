@@ -38,7 +38,7 @@ Netlify does the deploys.
 | Links to home page sections | `/#schedule` (timetable), `/#ksw`, `/#taichi`, `/#video`, `/#dates`, `/#news`, `/#master`, `/#contact` (contact, trial lesson); FAQ answers `/faq/#<file name>`, e.g. `/faq/#kalender`. Same with `/en/`. |
 | Question form | FAQ page, Netlify Forms, form name `frage`. Notifications: Netlify › Forms. Nothing sent appears on the site by itself. |
 | Interface texts (de/en) | `src/i18n/ui.ts` |
-| CMS config | `src/admin/config.yml`, a template: `src/pages/admin/config.yml.ts` serves it as `/admin/config.yml` and fills in the Termine month list at every build (branch: `main`; the old Eleventy site is kept as branch `legacy`) |
+| CMS config | `src/admin/config.yml`, a template: `src/pages/admin/config.yml.ts` serves it as `/admin/config.yml` and fills in the Termine month list at every build (branch: `astro-redesign` during the soft launch, `main` after the merge; the old Eleventy site is kept as branch `legacy`) |
 | Design tokens | `src/styles/global.css` |
 
 ### Code layout
@@ -48,9 +48,9 @@ Netlify does the deploys.
   `ics.ts` (feeds), `schedule.ts` (groups, `groupName()`), `calendar-links.ts` (subscribe URLs), `cms-schema.ts`
   (`opt`, `isoDate` for CMS data), `youtube.ts` / `blocks.ts` (report blocks) and `markdown-blocks.ts` (their
   Markdown plugin).
-- `src/components/`: one component per block. Shared small pieces: `HangulSign`, `EventMeta` ("Abgesagt, Art,
-  Ort"), `BackLink`, `ThanksPage`, `VideoEmbeds`.
-- `src/scripts/`: browser code bundled by Astro (`youtube-player.ts`). Scripts that must run before the first paint
+- `src/components/`: one component per block. Shared small pieces: `HangulSign`, `EventText` (title, kind
+  and place of a date), `BackLink`, `ThanksPage`, `VideoEmbeds`.
+- `src/scripts/`: browser code bundled by Astro (`youtube-player.ts`, `photo-lightbox.ts`). Scripts that must run before the first paint
   (hiding past dates, the closure banner) stay inline in their component.
 
 ## CMS
@@ -97,7 +97,7 @@ the claude.ai Design System artifact is its published view: https://claude.ai/ar
 ## Notes
 
 - Photos are optimized at build time (`astro:assets`); a reference to a missing image fails the build.
-- Untranslated English URLs redirect to the German page (`i18n.fallback`); the sitemap lists only real pages.
+- Untranslated English URLs show the German text with a note (`i18n.fallback`, noindex); the sitemap lists only real pages.
 - The service worker keeps the old URL `/service-worker.js`, so phones with the old site's worker update to the new one.
 - The home video is our own file (`public/video/`, MP4 H.264 720 px, `preload="none"`, poster from the video); the
   service worker does not cache it. YouTube videos in posts load only after a click (privacy); fonts are self-hosted.
@@ -106,7 +106,7 @@ the claude.ai Design System artifact is its published view: https://claude.ai/ar
   `ffmpeg -i in.mp4 -map 0:v:0 -map 0:a:0 -map_metadata -1 -vf "scale=720:-2,format=yuv420p" -c:v libx264 -profile:v high -crf 28 -preset slow -c:a aac -b:a 96k -ac 2 -movflags +faststart out.mp4`
   (`scale=720:-2` for portrait; use `scale=-2:720` for landscape). Poster: `ffmpeg -ss <sec> -i out.mp4 -frames:v 1 -c:v libwebp -quality 72 poster.webp`.
   Captions (`.vtt`): see the NOTE in `public/video/griepentrog.de.vtt` (Whisper large-v3, run locally).
-- **Private beta (until the merge):** Netlify split test with 0 % to `astro-redesign`; testers opt in with
+- **Beta (until the merge):** Netlify split test between `main` (old site) and `astro-redesign`; visitors opt in with
   `https://www.kuk-sool-won-griepentrog.de/?beta=1` (snippet injected on the live site in Netlify) and opt out with the
   banner or `/beta/`. Banner, `/beta/` and the `?beta=` switch are only built for the `astro-redesign` branch
   (`src/lib/split-test.ts`; locally `PUBLIC_BETA_PREVIEW=1`). While the test runs, Netlify sets a cookie (`nf_ab`) on

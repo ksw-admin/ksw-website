@@ -61,18 +61,18 @@ test('a Markdown body counts only with real content', () => {
 });
 
 test('own page: short news stay in the list', () => {
-  assert.equal(decideHasPage({ collection: 'news', description: 'Am 29.05 fand die Gürtelprüfung statt.' }), false);
+  assert.equal(decideHasPage({ description: 'Am 29.05 fand die Gürtelprüfung statt.' }), false);
 });
 
 test('own page: long description or a body gives a page', () => {
-  assert.equal(decideHasPage({ collection: 'news', description: 'x'.repeat(PAGE_MIN_CHARS + 1) }), true);
-  assert.equal(decideHasPage({ collection: 'news', description: 'x'.repeat(PAGE_MIN_CHARS) }), false);
-  assert.equal(decideHasPage({ collection: 'news', description: 'kurz', body: 'Langer Bericht.' }), true);
+  assert.equal(decideHasPage({ description: 'x'.repeat(PAGE_MIN_CHARS + 1) }), true);
+  assert.equal(decideHasPage({ description: 'x'.repeat(PAGE_MIN_CHARS) }), false);
+  assert.equal(decideHasPage({ description: 'kurz', body: 'Langer Bericht.' }), true);
 });
 
 test('own page: the CMS choice wins in both directions', () => {
-  assert.equal(decideHasPage({ collection: 'news', override: true, description: 'kurz' }), true);
-  assert.equal(decideHasPage({ collection: 'news', override: false, description: 'x'.repeat(900) }), false);
+  assert.equal(decideHasPage({ override: true, description: 'kurz' }), true);
+  assert.equal(decideHasPage({ override: false, description: 'x'.repeat(900) }), false);
 });
 
 test('visibility: the CMS switch wins, otherwise the old "featured" tag decides', async () => {

@@ -2,11 +2,11 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n/ui';
 import { resolveImage, type ContentImage } from './images';
 import { cleanParagraphs, decideHasPage, isVisible } from './text';
+import { withEnglish } from './translations';
 
 type Entry = CollectionEntry<'news'>;
 
 export type Post = {
-  collection: 'news';
   /** The German entry: date, type, place, medals, photo and visibility always come from here. */
   entry: Entry;
   /** The entry whose text is shown: the English one when the post is translated and shown in English. */
@@ -33,21 +33,12 @@ export type Post = {
   paragraphs: string[];
 };
 
-export { cleanParagraphs } from './text';
-
 const DATE_IN_NAME = /^(\d{4}-\d{2}-\d{2})/;
-
-/** "de/2026-05-31-gürtelprüfung-2026" -> { lang: "de", slug: "2026-05-31-gürtelprüfung-2026" } */
-export function splitId(id: string): { lang: Lang; slug: string } {
-  const [lang, ...rest] = id.split('/');
-  return { lang: lang as Lang, slug: rest.join('/') };
-}
 
 /** An English file counts as a translation once it has a title; its missing fields show the German text. */
 const isTranslation = (e?: Entry) => !!e?.data.title?.trim();
 
-function toPost(collection: Post['collection'], de: Entry, en: Entry | undefined, lang: Lang): Post {
-  const { slug } = splitId(de.id);
+function toPost(slug: string, de: Entry, en: Entry | undefined, lang: Lang): Post {
   if (!de.data.title?.trim() || !de.data.description?.trim()) {
     throw new Error(`${de.filePath}: German posts need a title and a short text (Titel, Kurztext).`);
   }
@@ -61,10 +52,9 @@ function toPost(collection: Post['collection'], de: Entry, en: Entry | undefined
   const base = '/articles/';
   const prefix = lang === 'de' ? '' : `/${lang}`;
   // Page or not is decided on the German post, so both languages have the same pages.
-  const hasPage = decideHasPage({ collection, override: de.data.page, description: de.data.description!, body: de.body });
+  const hasPage = decideHasPage({ override: de.data.page, description: de.data.description!, body: de.body });
   const alternate = hasPage ? { de: `${base}${slug}/`, ...(translated ? { en: `/en${base}${slug}/` } : {}) } : undefined;
   return {
-    collection,
     entry: de,
     textEntry: text,
     slug,
@@ -85,20 +75,14 @@ function toPost(collection: Post['collection'], de: Entry, en: Entry | undefined
 }
 
 /**
- * All posts (Aktuelles; the old "Artikel" were moved in on 2026-11-04), newest first, for a page in `lang`. German entries are the source; on English pages a
- * post shows its English text if translated, else its German text. Hidden posts are left out everywhere.
+ * All posts (Aktuelles), newest first, for a page in `lang`. German entries are the source; on English pages a post
+ * shows its English text if translated, else its German text. Hidden posts are left out everywhere.
  */
 export async function getPosts(lang: Lang = 'de'): Promise<Post[]> {
-  const out: Post[] = [];
-  for (const collection of ['news'] as const) {
-    const entries = (await getCollection(collection)) as Entry[];
-    const english = new Map(entries.filter((e) => e.id.startsWith('en/')).map((e) => [splitId(e.id).slug, e]));
-    for (const de of entries.filter((e) => e.id.startsWith('de/'))) {
-      if (!isVisible(de.data)) continue;
-      out.push(toPost(collection, de, english.get(splitId(de.id).slug), lang));
-    }
-  }
-  return out.sort((a, b) => b.date.getTime() - a.date.getTime());
+  return withEnglish(await getCollection('news'))
+    .filter(({ de }) => isVisible(de.data))
+    .map(({ slug, de, en }) => toPost(slug, de, en, lang))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 export function medalTotal(posts: Post[]): number {

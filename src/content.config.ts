@@ -1,11 +1,11 @@
 import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { DISCIPLINE_SLUGS } from './lib/discipline-slugs';
 import { clockTime, opt, settleSlots } from './lib/cms-schema';
 
 // Keep the raw file name as id (no slugify), so old URLs with umlauts and ´ stay the same.
 const keepName = ({ entry }: { entry: string }) => entry.replace(/\.md$/, '');
-
 
 // Decap/Netlify CMS wrote tags as a list, older files as a single string.
 const tags = z
@@ -99,7 +99,7 @@ const schedule = defineCollection({
   }),
   schema: z.object({
     id: z.string(),
-    discipline: z.enum(['kuksoolwon', 'taichi']),
+    discipline: z.enum(DISCIPLINE_SLUGS),
     days: z.array(z.enum(['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'])).min(1),
     from: time,
     to: time,
@@ -117,7 +117,7 @@ const faq = defineCollection({
     // Position on the page (small numbers first). Taken from the German entry.
     order: opt(z.number()),
     // Also shown on these pages (Kuk Sool Won / Tai Chi), below the text. Taken from the German entry.
-    show_on: z.array(z.enum(['kuksoolwon', 'taichi'])).default([]),
+    show_on: z.array(z.enum(DISCIPLINE_SLUGS)).default([]),
     // Only shown while this website feature is switched on (site.json).
     requires: opt(z.enum(['calendar'])),
   }),

@@ -7,6 +7,7 @@ import { isoDate, opt } from './cms-schema';
 import raw from '../content/closures.json';
 import { inFeed, isCurrent, type Closure } from './closures';
 import { todayInGermany } from './dates';
+import { DISCIPLINE_SLUGS } from './discipline-slugs';
 
 const date = isoDate();
 const Closures = z.object({
@@ -17,7 +18,7 @@ const Closures = z.object({
         to: opt(date),
         text: z.string().min(1),
         text_en: opt(z.string()),
-        groups: opt(z.enum(['alle', 'kuksoolwon', 'taichi'])),
+        groups: opt(z.enum(['alle', ...DISCIPLINE_SLUGS])),
         announce: opt(z.number().int().min(0, 'Vorher anzeigen: mindestens 0 Tage').max(365, 'Vorher anzeigen: höchstens 365 Tage')),
       }),
     )

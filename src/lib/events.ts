@@ -37,10 +37,7 @@ export const anchorOf = (month: string, part?: MonthPart) =>
 /** One entry as the CMS saves it (Einstellungen › Termine), after the format checks in events-data.ts. */
 export type CmsEvent = Omit<SiteEvent, 'from' | 'approx'> & {
   from?: string;
-  approx?: { month?: string; year?: number; part?: MonthPart };
-  /** Older format (2026-11-09): top-level month "YYYY-MM" and part. */
-  month?: string;
-  part?: MonthPart;
+  approx?: { month?: string; part?: MonthPart };
 };
 
 /**
@@ -49,15 +46,12 @@ export type CmsEvent = Omit<SiteEvent, 'from' | 'approx'> & {
  * - exact date and approximate date both set: the exact date wins (the day is in the public repo anyway);
  * - "bis" before "von": a one-day date;
  * - neither: no date to show, the entry is left out.
- * Approximate: "YYYY-MM" from the CMS select, or { month "MM", year }, or the older top-level month.
  */
 export function fromCms(item: CmsEvent): { event?: SiteEvent; notes: string[] } {
-  const { approx, month: legacyMonth, part: legacyPart, ...rest } = item;
+  const { approx, ...rest } = item;
   const notes: string[] = [];
   const name = `"${item.title}"`;
-  const m = approx?.month;
-  const month = m && /^\d{4}-\d{2}$/.test(m) ? m : m && approx?.year ? `${approx.year}-${m}` : legacyMonth;
-  const part = approx?.part ?? legacyPart;
+  const { month, part } = approx ?? {};
   if (rest.from) {
     if (month) notes.push(`${name}: Datum und ungefähres Datum gesetzt, das Datum gilt`);
     let to = rest.to;

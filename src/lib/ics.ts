@@ -1,12 +1,13 @@
 // iCalendar (RFC 5545) feeds for the training times: one weekly repeating event per group, closures removed
 // (EXDATE) and shown as all-day "Kein Training" events. Pure functions; the endpoint is src/pages/calendar/[feed].ics.ts.
-import { affects, datesOf, endOf, headline, type Closure } from './closures.ts';
+import { affects, closureTitle, datesOf, endOf, type Closure } from './closures.ts';
 import { addDays, weekday } from './dates.ts';
+import type { DisciplineSlug } from './discipline-slugs.ts';
 import { endTime, eventKey, lastDay, type SiteEvent } from './events.ts';
 
 export type FeedSlot = {
   id: string;
-  discipline: 'kuksoolwon' | 'taichi';
+  discipline: DisciplineSlug;
   days: string[];
   from: string;
   to: string;
@@ -126,7 +127,7 @@ export function buildCalendar(opts: {
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(c.from)}`,
       `DTEND;VALUE=DATE:${compact(addDays(endOf(c), 1))}`,
-      `SUMMARY:${esc(`${headline(c, 'de').replace(/ (am|vom) .*/, '')}: ${c.text.trim()}`)}`,
+      `SUMMARY:${esc(`${closureTitle(c, 'de')}: ${c.text.trim()}`)}`,
       'TRANSP:TRANSPARENT',
       'END:VEVENT',
     );

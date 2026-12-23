@@ -16,17 +16,13 @@ const Events = z.object({
     .array(
       z.object({
         from: opt(date),
-        // CMS group "Stattdessen: ungefähres Datum": month "YYYY-MM" from one select (no day is ever stored);
-        // also read: { month "MM", year } (2026-11-09) and a top-level month "YYYY-MM" with part (2026-11-09).
+        // CMS group "Stattdessen: ungefähres Datum": month "YYYY-MM" from one select (no day is ever stored).
         approx: opt(
           z.object({
-            month: opt(z.string().regex(/^(\d{4}-)?(0[1-9]|1[0-2])$/, 'Termine: Monat als JJJJ-MM')),
-            year: opt(z.coerce.number().int().min(2000).max(2100)),
+            month: opt(z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Termine: Monat als JJJJ-MM')),
             part: opt(z.enum(['Anfang', 'Mitte', 'Ende'])),
           }),
         ),
-        month: opt(z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Termine: Monat als JJJJ-MM')),
-        part: opt(z.enum(['Anfang', 'Mitte', 'Ende'])),
         to: opt(date),
         time: opt(time),
         time_to: opt(time),

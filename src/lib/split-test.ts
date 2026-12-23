@@ -1,6 +1,6 @@
 /**
- * Private beta via Netlify Split Testing (cookie `nf_ab`). The split test sends 0 % of visitors to the beta branch;
- * people opt in with `?beta=1` (snippet injected on the live site in Netlify) and opt out with the banner or /beta.
+ * Beta via Netlify Split Testing (cookie `nf_ab`). Since the soft launch (2026-11-09) the split test sends visitors to
+ * the beta branch; they opt out with the banner or /beta and back in with `?beta=1` (snippet injected in Netlify).
  * Reference: https://www.netlify.com/blog/2019/09/11/netlify-pro-tip-using-split-testing-to-power-private-beta-releases/
  *
  * Everything beta (banner, /beta page, ?beta= switch) is only built for the beta branch (isBetaBuild), so it
