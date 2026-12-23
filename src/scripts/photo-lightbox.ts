@@ -23,15 +23,20 @@ export function initPhotoLightbox(selector: string) {
   const t = document.documentElement.lang.startsWith('en') ? TEXT.en : TEXT.de;
 
   photos.forEach((img, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'photo-open';
+    // A link to the photo, as PhotoSwipe suggests: reader views drop everything inside a button.
+    const link = document.createElement('a');
+    link.href = img.src;
+    link.className = 'photo-open';
     const caption = captionOf(img);
     const number = photos.length > 1 ? ` (${index + 1}${t.of}${photos.length})` : '';
-    button.setAttribute('aria-label', `${t.open}${number}${caption ? `: ${caption}` : ''}`);
-    img.replaceWith(button);
-    button.append(img);
-    button.addEventListener('click', () => open(photos, index, t));
+    link.setAttribute('aria-label', `${t.open}${number}${caption ? `: ${caption}` : ''}`);
+    img.replaceWith(link);
+    link.append(img);
+    link.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return; // new tab or window, like any link
+      e.preventDefault();
+      open(photos, index, t);
+    });
   });
 }
 
