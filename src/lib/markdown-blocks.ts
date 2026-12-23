@@ -5,7 +5,7 @@
 // - photos in an English text come from the German entry's images folder (src/lib/blocks.ts, sharedPhotoUrl).
 // Logic is in those pure modules and tested in tests/youtube.test.ts and tests/blocks.test.ts.
 import { fileURLToPath } from 'node:url';
-import { defineHastPlugin, defineMdastPlugin } from 'satteri';
+import { defineHastPlugin, defineMdastPlugin, type HastNode } from 'satteri';
 import { ALBUM_SIZES, albumLabelHtml, albumOfParagraph, PHOTO_ROW_SIZES, sharedPhotoUrl } from './blocks.ts';
 import { langOfPath, videoHtml, videoOfParagraph } from './youtube.ts';
 
@@ -16,28 +16,31 @@ export const markdownBlocks = defineMdastPlugin({
   },
   image(node, ctx) {
     const url = ctx.fileURL ? sharedPhotoUrl(fileURLToPath(ctx.fileURL), node.url) : node.url;
-    if (url !== node.url) ctx.setProperty(node, 'url', url);
+    if (url !== node.url) ctx.setField(node, 'url', url);
   },
   paragraph(node, ctx) {
     const lang = ctx.fileURL ? langOfPath(fileURLToPath(ctx.fileURL)) : 'de';
-    const video = videoOfParagraph(node.children as never);
+    const video = videoOfParagraph(node.children);
     if (video) {
       ctx.replaceNode(node, { type: 'html', value: videoHtml(video.id, video.title, lang) });
       return;
     }
-    const album = albumOfParagraph(node.children as never);
-    if (album) {
+    const album = albumOfParagraph(node.children);
+    const link = node.children.find((c) => c.type === 'link');
+    const image = link?.children.find((c) => c.type === 'image');
+    if (album && link && image) {
       // The tile: the paragraph becomes <div class="album-card">, the photo's description moves into visible text.
-      ctx.setProperty(node, 'data', { hName: 'div', hProperties: { className: ['album-card'] } });
-      ctx.setProperty(album.link as never, 'data', { hProperties: { rel: 'noopener' } });
-      ctx.setProperty(album.image as never, 'alt' as never, '' as never);
-      ctx.appendChild(album.link as never, { type: 'html', value: albumLabelHtml(album.title, album.url, lang) });
+      ctx.setField(node, 'data', { hName: 'div', hProperties: { className: ['album-card'] } });
+      ctx.setField(link, 'data', { hProperties: { rel: 'noopener' } });
+      ctx.setField(image, 'alt', '');
+      ctx.appendChild(link, { type: 'html', value: albumLabelHtml(album.title, album.url, lang) });
     }
   },
 });
 
-type El = { type: string; tagName?: string; properties?: Record<string, unknown>; children?: readonly El[] };
-const classes = (n: El | undefined) => (Array.isArray(n?.properties?.className) ? (n!.properties!.className as string[]) : []);
+const isTag = (n: Readonly<HastNode> | undefined, tag: string) => n?.type === 'element' && n.tagName === tag;
+const isAlbumCard = (n: Readonly<HastNode> | undefined) =>
+  n?.type === 'element' && Array.isArray(n.properties.className) && n.properties.className.includes('album-card');
 
 /**
  * Display sizes for photos in the blocks, so the browser loads a small version (image.layout in astro.config.mjs
@@ -52,13 +55,13 @@ export const blockImageSizes = defineHastPlugin({
     {
       filter: ['img'],
       visit(node, ctx) {
-        const parent = ctx.parent(node) as El | undefined;
-        if (parent?.tagName === 'a' && classes(ctx.parent(parent as never) as El).includes('album-card')) {
+        const parent = ctx.parent(node);
+        if (isTag(parent, 'a') && isAlbumCard(ctx.parent(parent))) {
           ctx.setProperty(node, 'sizes', ALBUM_SIZES);
           return;
         }
-        const kids = (parent?.children ?? []).filter((c) => !(c.type === 'text' && !String((c as { value?: string }).value ?? '').trim()));
-        if (parent?.tagName === 'p' && kids.length >= 2 && kids.every((c) => c.type === 'element' && c.tagName === 'img')) {
+        const kids = parent.children.filter((c) => !(c.type === 'text' && !c.value.trim()));
+        if (isTag(parent, 'p') && kids.length >= 2 && kids.every((c) => isTag(c, 'img'))) {
           ctx.setProperty(node, 'sizes', PHOTO_ROW_SIZES);
         }
       },
