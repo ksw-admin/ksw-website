@@ -3,13 +3,14 @@
  * Two full-bleed halves, two voices of one typeface: condensed/heavy for Kuk Sool Won, wide/light for Tai Chi.
  * Texts come from home.json (CMS: Startseite); every number and time comes from schedule.json (Trainingszeiten).
  */
-import { localePath, type Lang } from '../i18n/ui';
+import { localePath, useTranslations, type Lang } from '../i18n/ui';
 import { getSchedule, dayShort } from '../lib/schedule';
 import { paragraphsOf } from '../lib/home';
 
 interface Props { lang: Lang; kswText: string; taichiText: string }
 const { lang, kswText, taichiText } = Astro.props;
 const de = lang === 'de';
+const t = useTranslations(lang);
 
 const ksw = await getSchedule('kuksoolwon');
 const taichi = await getSchedule('taichi');
@@ -39,7 +40,7 @@ import HangulSign from './HangulSign.astro';
           </li>
         )}
       </ul>
-      <a class="more" href={localePath('/category/kuksoolwon/', lang)}>{de ? 'Mehr über Kuk Sool Won' : 'More about Kuk Sool Won'}</a>
+      <a class="more" href={localePath('/category/kuksoolwon/', lang)}>{t('week.more.ksw')}</a>
     </div>
   </div>
   <div class="path t" id="taichi">
@@ -51,7 +52,7 @@ import HangulSign from './HangulSign.astro';
       <ul class="facts">
         {taichiFacts.map((f) => <li><b class="wide">{f.days}</b><span class="num">{f.time}</span></li>)}
       </ul>
-      <a class="more" href={localePath('/category/taichi/', lang)}>{de ? 'Mehr über Tai Chi und Atemschulung' : 'More about Tai Chi and breathing training'}</a>
+      <a class="more" href={localePath('/category/taichi/', lang)}>{t('week.more.taichi')}</a>
     </div>
   </div>
 </section>

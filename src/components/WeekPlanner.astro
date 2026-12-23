@@ -130,7 +130,7 @@ const title = (s: Slot) => groupName(s, lang, { spelled: true });
         {site.calendar && !site.calendarPage && (
           <>
             <span class="cal-label">{t('week.calendar')}</span>
-            <a data-cal="google" href={google('training')} rel="noopener">{de ? 'Google Kalender' : 'Google Calendar'}</a>
+            <a data-cal="google" href={google('training')} rel="noopener">{t('calendar.google')}</a>
             <a data-cal="webcal" href={webcal('training')}>iPhone, Mac, Outlook</a>
             <a class="howto" href={localePath('/faq/#kalender', lang)}>{t('week.calendar.howto')}</a>
           </>

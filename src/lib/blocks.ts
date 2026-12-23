@@ -22,13 +22,13 @@ type Node = MdNode;
 const ALBUM = /^\s*Fotoalbum:\s*/i;
 
 /** A paragraph that is only a link around one photo whose description starts with "Fotoalbum:". */
-export function albumOfParagraph(children: readonly Node[]): { url: string; title: string; link: Node; image: Node } | null {
+export function albumOfParagraph(children: readonly Node[]): { url: string; title: string } | null {
   const parts = children.filter((c) => !(c.type === 'text' && !c.value?.trim()));
   const link = parts.length === 1 && parts[0].type === 'link' ? parts[0] : null;
   const inner = (link?.children ?? []).filter((c) => !(c.type === 'text' && !c.value?.trim()));
   const image = inner.length === 1 && inner[0].type === 'image' ? inner[0] : null;
   if (!link?.url || !image || !ALBUM.test(image.alt ?? '') || !/^https?:\/\//.test(link.url)) return null;
-  return { url: link.url, title: (image.alt ?? '').replace(ALBUM, '').trim() || 'Fotoalbum', link, image };
+  return { url: link.url, title: (image.alt ?? '').replace(ALBUM, '').trim() || 'Fotoalbum' };
 }
 
 /** Text under the album photo: title, and where the album is ("auf Flickr" when it is Flickr). */

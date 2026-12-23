@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/ui';
+import { localePath, type Lang } from '../i18n/ui';
 import { resolveImage, type ContentImage } from './images';
 import { cleanParagraphs, decideHasPage, isVisible } from './text';
 import { withEnglish } from './translations';
@@ -49,11 +49,10 @@ function toPost(slug: string, de: Entry, en: Entry | undefined, lang: Lang): Pos
   const description = descriptionEntry.data.description!;
   const fromName = DATE_IN_NAME.exec(slug)?.[1];
   const date = de.data.date ?? (fromName ? new Date(fromName + 'T12:00:00') : new Date(0));
-  const base = '/articles/';
-  const prefix = lang === 'de' ? '' : `/${lang}`;
+  const path = `/articles/${slug}/`;
   // Page or not is decided on the German post, so both languages have the same pages.
   const hasPage = decideHasPage({ override: de.data.page, description: de.data.description!, body: de.body });
-  const alternate = hasPage ? { de: `${base}${slug}/`, ...(translated ? { en: `/en${base}${slug}/` } : {}) } : undefined;
+  const alternate = hasPage ? { de: path, ...(translated ? { en: localePath(path, 'en') } : {}) } : undefined;
   return {
     entry: de,
     textEntry: text,
@@ -67,7 +66,7 @@ function toPost(slug: string, de: Entry, en: Entry | undefined, lang: Lang): Pos
     imageText: text.data.image_text ?? de.data.image_text,
     date,
     hasPage,
-    href: hasPage ? `${prefix}${base}${slug}/` : undefined,
+    href: hasPage ? localePath(path, lang) : undefined,
     alternate,
     image: resolveImage(de.filePath, de.data.image),
     paragraphs: cleanParagraphs(description),

@@ -3,13 +3,14 @@
  * "Alle Beiträge" with a small back chevron, above a post ("up": most visitors arrive from a shared link, so the
  * way to the other posts comes first) and again at its end ("back").
  */
-import { localePath, type Lang } from '../i18n/ui';
+import { localePath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang; place: 'up' | 'back' }
 const { lang, place } = Astro.props;
+const t = useTranslations(lang);
 ---
 
-<p class={place}><a href={localePath('/articles/', lang)}><svg class="arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{lang === 'de' ? 'Alle Beiträge' : 'All posts'}</a></p>
+<p class={place}><a href={localePath('/articles/', lang)}><svg class="arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{t('news.all')}</a></p>
 
 <style>
   .back { margin-top: 48px; font-weight: 700; }

@@ -1,6 +1,6 @@
 // Kuk Sool Won / Tai Chi pages in a language: German entry as source, English text overlaid when translated.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/ui';
+import { localePath, type Lang } from '../i18n/ui';
 import type { DisciplineSlug } from './discipline-slugs';
 import { resolveImage } from './images';
 import { withEnglish } from './translations';
@@ -32,6 +32,7 @@ export async function getDisciplines(lang: Lang): Promise<Discipline[]> {
     // An English file counts as a translation once it has a title; a missing text shows the German one.
     const translated = !!en?.data.title?.trim();
     const text = lang === 'en' && translated ? en! : de;
+    const path = `/category/${slug}/`;
     return {
       slug,
       lang,
@@ -45,7 +46,7 @@ export async function getDisciplines(lang: Lang): Promise<Discipline[]> {
       preview: de.data.image
         ? { fsPath: resolveImage(de.filePath, de.data.image)!.fsPath, alt: text.data.image_text ?? de.data.image_text }
         : undefined,
-      alternate: { de: `/category/${slug}/`, ...(translated ? { en: `/en/category/${slug}/` } : {}) },
+      alternate: { de: path, ...(translated ? { en: localePath(path, 'en') } : {}) },
     };
   });
 }
