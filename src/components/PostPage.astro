@@ -6,6 +6,7 @@ import PhotoLightbox from './PhotoLightbox.astro';
 import BackLink from './BackLink.astro';
 import PostCta from './PostCta.astro';
 import MoreLinks from './MoreLinks.astro';
+import ShareLink from './ShareLink.astro';
 import { site } from '../lib/site';
 import Base from '../layouts/Base.astro';
 import Medals from './Medals.astro';
@@ -67,6 +68,7 @@ const jsonLd = [
           {paragraphs.map((p) => <p class="desc" lang={post.descriptionLang !== post.lang ? post.descriptionLang : undefined}>{p}</p>)}
           <div lang={bodyLang}><Content /></div>
           <VideoEmbeds />
+          <ShareLink lang={post.lang} />
         </div>
         {post.image && (
           <figure>

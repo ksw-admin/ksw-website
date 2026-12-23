@@ -1,0 +1,57 @@
+---
+/**
+ * "Beitrag teilen" right below the report: phones and tablets open their own share menu (WhatsApp, Mail, ...),
+ * computers copy the link. Nothing loads from other services. Without JavaScript the line stays hidden.
+ */
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<p class="share" hidden>
+  <button type="button"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="m5.6 7 4.8-2.6M5.6 9l4.8 2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="3.8" cy="8" r="2.1" fill="currentColor"/><circle cx="12.2" cy="3.5" r="2.1" fill="currentColor"/><circle cx="12.2" cy="12.5" r="2.1" fill="currentColor"/></svg><span>{t('post.share')}</span></button>
+  <span class="done" role="status" data-text={t('post.share.copied')}></span>
+</p>
+
+<script>
+  const line = document.querySelector<HTMLElement>('.share');
+  const button = line?.querySelector('button');
+  const done = line?.querySelector<HTMLElement>('.done');
+  // On computers the system share window is clumsy (if there is one), so they copy the link.
+  const menu = 'share' in navigator && matchMedia('(pointer: coarse)').matches;
+  if (line && button && done && (menu || navigator.clipboard)) {
+    line.hidden = false;
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      const url = location.origin + location.pathname; // without ?beta=1 and the like
+      if (menu) {
+        // Closing the menu without sharing rejects too: nothing to do then.
+        await navigator.share({ title: document.querySelector('h1')?.textContent ?? document.title, url }).catch(() => {});
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        prompt(button.textContent ?? '', url); // clipboard blocked: show the link for manual copying
+        return;
+      }
+      done.textContent = done.dataset.text!;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (done.textContent = ''), 3000);
+    });
+  }
+</script>
+
+<style>
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 20px; }
+  .share[hidden] { display: none; }
+  button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  button svg { flex: none; }
+  button span { text-decoration: underline; text-underline-offset: 4px; }
+  button:hover span { text-decoration-thickness: 2px; }
+  button:focus-visible { outline: 3px solid var(--jade); outline-offset: 2px; }
+  .done { font-size: var(--fs-meta); color: var(--stein); }
+  @media print { .share { display: none; } }
+</style>
