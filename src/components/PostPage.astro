@@ -5,7 +5,7 @@ import VideoEmbeds from './VideoEmbeds.astro';
 import PhotoLightbox from './PhotoLightbox.astro';
 import BackLink from './BackLink.astro';
 import PostCta from './PostCta.astro';
-import NewsLedger from './NewsLedger.astro';
+import MoreLinks from './MoreLinks.astro';
 import { site } from '../lib/site';
 import Base from '../layouts/Base.astro';
 import Medals from './Medals.astro';
@@ -77,12 +77,7 @@ const jsonLd = [
       </div>
       <PhotoLightbox />
       {site.postCta && <PostCta lang={post.lang} />}
-      {next.length > 0 && (
-        <section class="next">
-          <h2>{post.lang === 'de' ? 'Weitere Beiträge' : 'More posts'}</h2>
-          <NewsLedger posts={next} lang={post.lang} level={3} />
-        </section>
-      )}
+      {next.length > 0 && <MoreLinks posts={next} lang={post.lang} />}
       <BackLink lang={post.lang} place="back" />
     </div>
   </article>
@@ -95,8 +90,6 @@ const jsonLd = [
   .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 32px; align-items: start; }
   /* Short text keeps its line breaks (old CMS texts); the Markdown report below is formatted by Astro. */
   .desc { white-space: pre-line; }
-  .next { margin-top: var(--space-section); }
-  .next h2 { font-size: var(--fs-sub); border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
   figure { margin: 0; }
   figure :global(img) { width: 100%; height: auto; border-radius: 4px; display: block; }
   figcaption { font-size: var(--fs-meta); color: var(--stein); margin-top: 8px; }
