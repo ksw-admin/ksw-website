@@ -259,12 +259,12 @@ img { max-width: 100%; height: auto; }
 /* Report blocks (photo row, album tile, video) take a little more room than paragraphs. */
 .prose :where(.photo-row, .album-card, .yt-embed) { margin-block: 1.75em; }
 
-/* Printing and "save as PDF": logo and content, no menu, bars or footer. Reports: more in PostPage.astro. */
+/* Printing and "save as PDF": logo and content, no menu, notices of the day, bars or footer. Reports: more in PostPage.astro. */
 @media print {
   @page { margin: 15mm; }
   :root { --gutter: 0px; --space-page-top: 1.5rem; }
   html { font-size: 13.5px; } /* running text about 11pt */
-  body > :not(main, .top, .closures), .top nav, .top button { display: none; }
+  body > :not(main, .top), .top nav, .top button { display: none; }
   .top.band { position: static; }
   .logo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   h1, h2, h3 { break-after: avoid; }

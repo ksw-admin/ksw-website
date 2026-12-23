@@ -96,10 +96,10 @@ const jsonLd = [
   /* Phones: the photo right under the title, before the text (like the CMS preview); at the end of a long
      report nobody would see it. Photos placed inside the report stay where they are in the text. */
   @media (max-width: 800px) { .cols { grid-template-columns: 1fr; gap: 24px; } .cols figure { order: -1; } }
-  /* Printed report: title, text and photos. No links to other pages, no notices of the day. */
+  /* Printed report: title, text and photos. No links to other pages. */
   @media print {
     article { padding-bottom: 0; }
-    .wrap > :global(:not(header, .cols)), :global(.closures) { display: none; }
+    .wrap > :global(:not(header, .cols)) { display: none; }
     .cols { grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
     .cols figure { order: -1; }
     figure :global(img) { max-height: 70mm; object-fit: contain; object-position: left; }
