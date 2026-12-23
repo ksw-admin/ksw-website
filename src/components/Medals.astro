@@ -27,7 +27,8 @@ const label = medals ? [...parts.map(([, name, n]) => `${n} ${name}`), medals.ot
 <style>
   .medals { display: flex; gap: 10px; font-weight: 700; white-space: nowrap; }
   span { display: inline-flex; align-items: center; gap: 5px; }
-  i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  /* print-color-adjust: the colour is the meaning, so it is printed even with background graphics off. */
+  i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .g { background: var(--gold); }
   .s { background: var(--silber); }
   .b { background: var(--bronze); }

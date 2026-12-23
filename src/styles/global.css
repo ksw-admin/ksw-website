@@ -55,7 +55,8 @@
   --space-compact: clamp(2.5rem, 2rem + 1.5vw, 3.5rem);  /* coloured header bands (40 -> 56px) */
 }
 
-@media (prefers-color-scheme: dark) {
+/* Dark colours on screens only: paper is white, printed pages always use the light set. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #151413; --fg: #edece8; --stein: #a6a39f; --linie: #35322f; --card: #1e1c1b;
     --tc-bg: #13302b; --tc-fg: #ddeae5; --slot-k: #edece8; --slot-k-fg: #000000; --logo-filter: none;
@@ -63,11 +64,13 @@
     color-scheme: dark;
   }
 }
+@media screen {
 :root[data-theme='dark'] {
   --bg: #151413; --fg: #edece8; --stein: #a6a39f; --linie: #35322f; --card: #1e1c1b;
   --tc-bg: #13302b; --tc-fg: #ddeae5; --slot-k: #edece8; --slot-k-fg: #000000; --logo-filter: none;
   --panel: #211f1d; --panel-fg: #edece8; --gelb-ink: #ffdd00; --accent-text: #ffdd00; --btn-edge: transparent;
   color-scheme: dark;
+}
 }
 
 /* Nanum Myeongjo 800 (OFL) for the Hangul signs: the whole font from @fontsource/nanum-myeongjo, imported in
@@ -78,8 +81,8 @@
    (drop-shadow on a wrapper: the logo itself is a mask, which would cut a filter on the same element away). */
 .logo-wrap { display: inline-flex; flex: none; filter: var(--logo-outline, none); }
 :root { --logo-outline: drop-shadow(0 0 0.6px #000) drop-shadow(0 0 0.6px #000) drop-shadow(0 0 0.4px #000); }
-:root[data-theme='dark'] { --logo-outline: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --logo-outline: none; } }
+@media screen { :root[data-theme='dark'] { --logo-outline: none; } }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --logo-outline: none; } }
 
 /* Hangul signs (국술원, 태극) are decoration: drawn from data-sign as generated content, so they are a graphic,
    not text (screen readers skip them anyway; their colour follows the brand, not text contrast rules). */
@@ -255,3 +258,16 @@ img { max-width: 100%; height: auto; }
 
 /* Report blocks (photo row, album tile, video) take a little more room than paragraphs. */
 .prose :where(.photo-row, .album-card, .yt-embed) { margin-block: 1.75em; }
+
+/* Printing and "save as PDF": logo and content, no menu, bars or footer. Reports: more in PostPage.astro. */
+@media print {
+  @page { margin: 15mm; }
+  :root { --gutter: 0px; --space-page-top: 1.5rem; }
+  html { font-size: 13.5px; } /* running text about 11pt */
+  body > :not(main, .top, .closures), .top nav, .top button { display: none; }
+  .top.band { position: static; }
+  .logo { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  h1, h2, h3 { break-after: avoid; }
+  img, figure, li, .photo-row, .album-card, .yt-embed, .pdf-link { break-inside: avoid; }
+  .photo-open::before { display: none; }
+}
