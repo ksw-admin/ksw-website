@@ -64,8 +64,12 @@ async function open(photos: HTMLImageElement[], index: number, t: Text) {
       showHideAnimationType: calm ? 'none' : 'zoom',
       zoomAnimationDuration: calm ? false : 333,
       // Room for the buttons, the caption and the dots. The same for every photo of the post, with or without a
-      // caption, so the photos do not jump up and down from one to the next.
-      padding: { top: 60, bottom: (captions ? 68 : 0) + (several ? 44 : 16), left: 0, right: 0 },
+      // caption, so the photos do not jump up and down from one to the next. On a low screen (phone held sideways)
+      // only for the dots: the photo needs the height.
+      paddingFn: ({ y: height }) =>
+        height < 500
+          ? { top: 0, bottom: several ? 44 : 0, left: 0, right: 0 }
+          : { top: 60, bottom: (captions ? 68 : 0) + (several ? 44 : 16), left: 0, right: 0 },
       closeTitle: t.close,
       zoomTitle: t.zoom,
       arrowPrevTitle: t.prev,
