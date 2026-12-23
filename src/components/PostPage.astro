@@ -53,7 +53,10 @@ const jsonLd = [
   <article class="band">
     <div class="wrap">
       <!-- Most visitors arrive here from a shared link: the way to the other posts comes first, not only at the end. -->
-      <BackLink lang={post.lang} place="up" />
+      <div class="bar">
+        <BackLink lang={post.lang} place="up" />
+        <ShareLink lang={post.lang} />
+      </div>
       <header>
         <p class="meta">
           <time datetime={post.date.toISOString().slice(0, 10)}>{fmt.format(post.date)}</time>
@@ -68,7 +71,6 @@ const jsonLd = [
           {paragraphs.map((p) => <p class="desc" lang={post.descriptionLang !== post.lang ? post.descriptionLang : undefined}>{p}</p>)}
           <div lang={bodyLang}><Content /></div>
           <VideoEmbeds />
-          <ShareLink lang={post.lang} />
         </div>
         {post.image && (
           <figure>
@@ -87,6 +89,8 @@ const jsonLd = [
 
 <style>
   article { padding-block: var(--space-page-top) var(--space-section); }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .bar :global(.up) { display: flex; margin-bottom: 0; }
   header { border-bottom: 2px solid var(--fg); padding-bottom: 16px; display: grid; gap: 10px; }
   .meta { color: var(--stein); display: flex; gap: 16px; flex-wrap: wrap; font-weight: 600; }
   .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-top: 32px; align-items: start; }

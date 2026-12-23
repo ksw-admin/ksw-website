@@ -1,7 +1,8 @@
 ---
 /**
- * "Beitrag teilen" right below the report: phones and tablets open their own share menu (WhatsApp, Mail, ...),
- * computers copy the link. Nothing loads from other services. Without JavaScript the line stays hidden.
+ * "Teilen" in the row above a post, opposite "Alle Beiträge": phones and tablets open their own
+ * share menu (WhatsApp, Mail, ...), computers copy the link. Nothing loads from other services.
+ * Without JavaScript it stays hidden.
  */
 import { useTranslations, type Lang } from '../i18n/ui';
 
@@ -45,9 +46,10 @@ const t = useTranslations(lang);
 </script>
 
 <style>
-  .share { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 20px; }
+  /* The confirmation stands left of the button, so the button does not move. */
+  .share { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; margin: 0; font-size: 0.95rem; }
   .share[hidden] { display: none; }
-  button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
   button svg { flex: none; }
   button span { text-decoration: underline; text-underline-offset: 4px; }
   button:hover span { text-decoration-thickness: 2px; }
