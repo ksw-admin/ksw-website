@@ -1,7 +1,7 @@
 // Markdown plugin for Astro's Sätteri processor (astro.config.mjs): turns special paragraphs into site blocks.
 // - a lone YouTube link: the click-to-load player (src/lib/youtube.ts);
 // - a lone linked photo described "Fotoalbum: …": an album tile (src/lib/blocks.ts);
-// - a lone link "PDF: …" to an uploaded file: a download tile (src/lib/blocks.ts).
+// - a lone link "PDF: …" to an uploaded file: a download line (src/lib/blocks.ts).
 // - HTML comments (internal notes, marks of the old editor) stay in the source file and never reach the page;
 // - photos in an English text come from the German entry's images folder (src/lib/blocks.ts, sharedPhotoUrl).
 // Logic is in those pure modules and tested in tests/youtube.test.ts and tests/blocks.test.ts.

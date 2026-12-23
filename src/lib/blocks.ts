@@ -75,13 +75,12 @@ export function fileSize(bytes: number, lang: 'de' | 'en' = 'de'): string {
   return mb < 1 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${mb.toLocaleString(lang, { maximumFractionDigits: 1 })} MB`;
 }
 
-/** Download tile: title, "PDF herunterladen" and the size, when known. */
+/** Download line: arrow, title, "PDF" and the size, when known. */
 export function pdfHtml(title: string, url: string, bytes?: number, lang: 'de' | 'en' = 'de'): string {
-  const label = lang === 'de' ? 'PDF herunterladen' : 'Download PDF';
   return (
-    `<div class="pdf-card"><a href="${escapeHtml(url)}" download>` +
-    `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>` +
-    `<span><strong>${escapeHtml(title)}</strong> <span class="pdf-label">${label}</span>${bytes ? ` <small>(${fileSize(bytes, lang)})</small>` : ''}</span></a></div>`
+    `<div class="pdf-link"><a href="${escapeHtml(url)}" download>` +
+    `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg>` +
+    `<span><strong>${escapeHtml(title)}</strong> <small>PDF${bytes ? `, ${fileSize(bytes, lang)}` : ''}</small></span></a></div>`
   );
 }
 

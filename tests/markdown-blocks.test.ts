@@ -33,7 +33,7 @@ test('internal notes are removed', () => {
   assert.equal(render('<!-- Quelle: intern -->\n\nText'), '<p>Text</p>');
 });
 
-test('PDF link becomes the download tile, also when the file is missing (no failed build)', () => {
+test('PDF link becomes the download line, also when the file is missing (no failed build)', () => {
   const html = render('[PDF: Anmeldung](images/gibt-es-nicht.pdf)', 'en');
-  assert.match(html, /^<div class="pdf-card"><a href="\/downloads\/news\/gibt-es-nicht\.pdf" download>.*Download PDF<\/span><\/span>/);
+  assert.match(html, /^<div class="pdf-link"><a href="\/downloads\/news\/gibt-es-nicht\.pdf" download>.*<small>PDF<\/small>/);
 });

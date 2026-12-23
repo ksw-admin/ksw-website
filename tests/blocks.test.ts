@@ -46,11 +46,11 @@ test('PDF: only a lone link "PDF: …" to an uploaded PDF', () => {
   assert.equal(pdfOfParagraph([link('https://example.org/a.pdf', text('PDF: Anmeldung'))]), null);
 });
 
-test('PDF tile: size and label in both languages, escaped', () => {
+test('PDF line: size in both languages, escaped', () => {
   assert.equal(fileSize(200), '1 KB');
   assert.equal(fileSize(240_400), '240 KB');
   assert.equal(fileSize(1_240_000), '1,2 MB');
   assert.equal(fileSize(1_240_000, 'en'), '1.2 MB');
-  assert.match(pdfHtml('A & B', '/downloads/a.pdf', 240_400), /href="\/downloads\/a\.pdf" download>.*<strong>A &amp; B<\/strong>.*PDF herunterladen.*\(240 KB\)/);
-  assert.match(pdfHtml('A', '/downloads/a.pdf', undefined, 'en'), /Download PDF<\/span><\/span>/);
+  assert.match(pdfHtml('A & B', '/downloads/a.pdf', 240_400), /href="\/downloads\/a\.pdf" download>.*<strong>A &amp; B<\/strong> <small>PDF, 240 KB<\/small>/);
+  assert.match(pdfHtml('A', '/downloads/a.pdf', undefined, 'en'), /<small>PDF<\/small>/);
 });
