@@ -114,7 +114,7 @@ collections:
           - { label: 'Ja, immer eigene Seite', value: ja }
           - { label: 'Nein, nur in der Liste', value: nein }
       - { label: Einleitung oder Kurztext, name: description, widget: text, i18n: true, hint: 'Ein, zwei Sätze. Für kurze Beiträge reicht das. Mit Bericht ist es der erste Absatz auf der Seite. Steht auch in der Liste, bei Google und in der Linkvorschau (WhatsApp usw.).' }
-      - { label: Bericht, name: body, widget: markdown, required: false, i18n: true, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [image, photo-row, album, youtube], hint: 'Nur für längere Beiträge. Geht nach der Einleitung weiter, sie steht auf der Seite direkt darüber (nicht wiederholen). Mit Überschriften und Listen, z.B. für Ergebnisse. Über „+“: Bild, Fotoreihe (2 bis 4 Fotos nebeneinander), Fotoalbum (Link mit Vorschaubild), Video (YouTube). Ein Beitrag mit Bericht bekommt automatisch eine eigene Seite.' }
+      - { label: Bericht, name: body, widget: markdown, required: false, i18n: true, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [image, photo-row, album, youtube, pdf], hint: 'Nur für längere Beiträge. Geht nach der Einleitung weiter, sie steht auf der Seite direkt darüber (nicht wiederholen). Mit Überschriften und Listen, z.B. für Ergebnisse. Über „+“: Bild, Fotoreihe (2 bis 4 Fotos nebeneinander), Fotoalbum (Link mit Vorschaubild), Video (YouTube), PDF zum Herunterladen. Ein Beitrag mit Bericht bekommt automatisch eine eigene Seite.' }
 
   # ---------------------------------------------------------------- Seiten
   - name: disciplines

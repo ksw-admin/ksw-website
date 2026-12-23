@@ -6,7 +6,7 @@
 // The exact result is the Netlify deploy preview of a draft ("Vorschau ansehen" in the CMS).
 import { cleanParagraphs, decideHasPage, isVisible, PAGE_MIN_CHARS, teaser } from '../lib/text';
 import { videoHtml, videoLine, youtubeId } from '../lib/youtube';
-import { albumLabelHtml, albumLine, photoRowBlock, photoRowFields } from '../lib/blocks';
+import { albumLabelHtml, albumLine, pdfHtml, pdfLine, photoRowBlock, photoRowFields } from '../lib/blocks';
 import siteCss from '../styles/global.css?inline';
 import fontCss from '@fontsource-variable/archivo/wdth.css?inline';
 
@@ -219,6 +219,21 @@ CMS.registerEditorComponent({
     try { label = albumLabelHtml(d.title || 'Fotoalbum', d.url ?? ''); } catch { label = '<span class="album-text"><strong>Fotoalbum</strong><span>Link fehlt</span></span>'; }
     return `<div class="album-card"><a href="#">${d.image ? `<img src="${getAsset(d.image)}" alt="">` : '<span></span>'}${label}</a></div>`;
   },
+});
+
+// "PDF": a file to download (stored as "[PDF: Titel](images/….pdf)", src/lib/blocks.ts).
+CMS.registerEditorComponent({
+  id: 'pdf',
+  label: 'PDF zum Herunterladen',
+  fields: [
+    { name: 'title', label: 'Titel', widget: 'string', hint: 'Was ist das für eine Datei? z.B. „Anmeldung zum Lehrgang“' },
+    { name: 'file', label: 'PDF-Datei', widget: 'file', choose_url: false, hint: 'Nur PDF. Die Datei ist danach für alle im Internet abrufbar: keine Listen mit Adressen, Geburtsdaten oder Ähnlichem.' },
+  ],
+  pattern: /^\[PDF: ([^\]\n]*)\]\((images\/[^)\s]+)\)$/m,
+  fromBlock: (m: RegExpMatchArray) => ({ title: m[1], file: m[2] }),
+  toBlock: (d: { title?: string; file?: string }) => pdfLine(d.title ?? '', d.file ?? ''),
+  toPreview: (d: { title?: string; file?: string }) =>
+    /\.pdf$/i.test(d.file ?? '') ? pdfHtml(d.title || 'PDF', '#') : `<p><strong>PDF:</strong> ${d.file ? 'Das ist keine PDF-Datei.' : 'noch keine Datei ausgewählt.'}</p>`,
 });
 
 CMS.registerPreviewTemplate('news', postPreview());
