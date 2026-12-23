@@ -1,4 +1,4 @@
-// Photo blocks in Markdown reports (CMS editor components in src/admin/preview.ts). Pure functions.
+// Photo and PDF blocks in Markdown reports (CMS editor components in src/admin/preview.ts). Pure functions.
 //
 // Fotoreihe (2 to 4 photos side by side), plain Markdown inside an HTML wrapper, so Astro still optimizes the photos:
 //   <div class="photo-row">
@@ -12,6 +12,10 @@
 // Fotoalbum (tile linking to an album, like the gallery on the discipline pages), a linked photo on its own line:
 //   [![Fotoalbum: New Generation Turnier](images/cover.jpg)](https://www.flickr.com/photos/…)
 // The Markdown plugin (src/lib/markdown-blocks.ts) turns it into the tile; without it, it is just a clickable photo.
+//
+// PDF to download, a link on its own line:
+//   [PDF: Anmeldung](images/anmeldung.pdf)
+// The CMS uploads it next to the photos (Decap ignores a folder set inside a block); src/pages/downloads/ publishes it.
 
 import { escapeHtml } from './text.ts';
 
@@ -52,6 +56,34 @@ export function photoRowFields(inner: string): { images: { image: string; alt: s
 /** The Markdown the CMS writes for an album tile. */
 export const albumLine = (title: string, image: string, url: string) =>
   `[![Fotoalbum: ${title.replace(/[[\]\n]/g, ' ').trim()}](${image})](${url.trim()})`;
+
+/** The Markdown the CMS writes for a PDF. */
+export const pdfLine = (title: string, file: string) => `[PDF: ${title.replace(/[[\]\n]/g, ' ').trim()}](${file.trim()})`;
+
+/** A paragraph that is only a link "PDF: …" to an uploaded PDF. */
+export function pdfOfParagraph(children: readonly Node[]): { url: string; title: string } | null {
+  const parts = children.filter((c) => !(c.type === 'text' && !c.value?.trim()));
+  const link = parts.length === 1 && parts[0].type === 'link' ? parts[0] : null;
+  const text = (link?.children ?? []).map((c) => c.value ?? '').join('');
+  if (!link?.url || !/^images\/[^/]+\.pdf$/i.test(link.url) || !/^\s*PDF:/.test(text)) return null;
+  return { url: link.url, title: text.replace(/^\s*PDF:\s*/, '').trim() || 'PDF' };
+}
+
+/** File size as people read it: "240 KB", "1,2 MB". */
+export function fileSize(bytes: number, lang: 'de' | 'en' = 'de'): string {
+  const mb = bytes / 1_000_000;
+  return mb < 1 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${mb.toLocaleString(lang, { maximumFractionDigits: 1 })} MB`;
+}
+
+/** Download tile: title, "PDF herunterladen" and the size, when known. */
+export function pdfHtml(title: string, url: string, bytes?: number, lang: 'de' | 'en' = 'de'): string {
+  const label = lang === 'de' ? 'PDF herunterladen' : 'Download PDF';
+  return (
+    `<div class="pdf-card"><a href="${escapeHtml(url)}" download>` +
+    `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>` +
+    `<span><strong>${escapeHtml(title)}</strong> <span class="pdf-label">${label}</span>${bytes ? ` <small>(${fileSize(bytes, lang)})</small>` : ''}</span></a></div>`
+  );
+}
 
 /** Display sizes for the browser to pick a photo version (global.css: .photo-row, .album-card). */
 export const PHOTO_ROW_SIZES = '(max-width: 600px) 50vw, 260px';

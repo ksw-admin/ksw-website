@@ -242,5 +242,13 @@ img { max-width: 100%; height: auto; }
 .album-card .album-text > span { display: inline-block; margin-top: 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .album-card img { transition: none; } }
 
-/* Report blocks (photo row, album tile, video) take a little more room than paragraphs. */
-.prose :where(.photo-row, .album-card, .yt-embed) { margin-block: 1.75em; }
+/* PDF to download in a report (src/lib/blocks.ts, pdfHtml). */
+.pdf-card > a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; max-width: 34rem; padding: 14px 16px; border: 1px solid var(--linie); border-radius: 4px; background: var(--card); text-decoration: none; color: inherit; }
+.pdf-card > a:hover { border-color: currentColor; }
+.pdf-card > a:focus-visible { outline: 3px solid var(--gelb); outline-offset: 4px; }
+.pdf-card strong { display: block; font-size: var(--fs-item); line-height: 1.2; overflow-wrap: anywhere; }
+.pdf-card .pdf-label { display: inline-block; margin-top: 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.pdf-card small { font-size: var(--fs-meta); color: var(--stein); }
+
+/* Report blocks (photo row, album tile, video, PDF) take a little more room than paragraphs. */
+.prose :where(.photo-row, .album-card, .yt-embed, .pdf-card) { margin-block: 1.75em; }
