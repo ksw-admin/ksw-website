@@ -43,7 +43,7 @@ jobs:
       - name: Check the build output
         run: |
           set -eu
-          for f in index.html en/index.html offline/index.html 404.html service-worker.js manifest.json \
+          for f in index.html en/index.html offline/index.html 404.html en/not-found/index.html service-worker.js manifest.json \
                    _redirects _headers robots.txt sitemap-index.xml admin/index.html admin/config.yml og/default.jpg; do
             test -s "dist/$f" || { echo "::error::dist/$f is missing or empty"; exit 1; }
           done

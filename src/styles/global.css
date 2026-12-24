@@ -94,7 +94,6 @@
   background: var(--fg); color: var(--bg); font-weight: 700;
 }
 .skip-link:not(:focus) { transform: translateY(-200%); }
-@media print { .skip-link { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 /* Links to a section (/#contact, /#ksw, /faq/#kalender, /articles/#post) stop below the sticky header.
