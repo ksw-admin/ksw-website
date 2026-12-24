@@ -28,16 +28,12 @@ const numbers = localePath('/faq/#koreanische-zahlen', lang);
         <button type="button" class="zero" aria-label={de ? 'Die Null wegkicken' : 'Kick the zero away'}><span></span></button>
         <span class="hangul" lang="ko" aria-hidden="true" data-sign="넷"></span>
       </div>
-      <div class="sec-h"><h1 class="page-title">{de ? 'Net, nix, net.' : 'Net, nothing, net.'}</h1></div>
-      <p class="lead">{de ? 'Diese Seite gibt es nicht. Hier geht es weiter:' : 'This page does not exist. Try one of these:'}</p>
+      <p class="why">{de ? '404, wie wir im Training zählen:' : '404, the way we count in class:'} <a href={numbers}>{de ? 'Net, nix, net' : 'Net, nothing, net'}</a></p>
+      <div class="sec-h"><h1 class="page-title">{de ? 'Diese Seite gibt es nicht.' : 'This page does not exist.'}</h1></div>
+      <p class="lead">{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
       <ul>
         {links.map((l) => <li><a href={localePath(l.href, lang)}>{l.label}</a></li>)}
       </ul>
-      <p class="why">
-        {de
-          ? <>Net heißt auf Koreanisch vier, also 4-0-4. <a href={numbers}>So zählen wir im Training</a></>
-          : <>Net is Korean for four, so 4-0-4. <a href={numbers}>How we count in class</a></>}
-      </p>
     </div>
   </section>
 </Base>
@@ -68,13 +64,13 @@ const numbers = localePath('/faq/#koreanische-zahlen', lang);
 
 <style>
   section { padding-block: var(--space-page-top) var(--space-section); overflow: clip; }
-  .count { display: flex; align-items: center; gap: 0.12em; margin-bottom: 16px; font-size: clamp(5.5rem, 26vw, 10rem); line-height: 1; }
+  .count { display: flex; align-items: center; gap: 0.12em; font-size: clamp(5.5rem, 26vw, 10rem); line-height: 1; }
   .hangul { font-family: var(--hangul); font-weight: 800; user-select: none; }
   .zero { flex: none; width: 0.86em; height: 0.86em; padding: 0; border: 0; border-radius: 50%; background: none; font: inherit; cursor: pointer; touch-action: manipulation; }
   .zero span { display: block; width: 100%; height: 100%; border: 0.13em solid var(--gelb-ink); border-radius: 50%; }
   .lead { margin-top: 20px; font-size: var(--fs-lead); }
   ul { list-style: none; margin: 12px 0 0; padding: 0; }
   li a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
-  .why { margin-top: 28px; color: var(--stein); }
+  .why { margin: 10px 0 28px; color: var(--stein); }
   .why a { color: var(--fg); text-underline-offset: 4px; }
 </style>
