@@ -31,10 +31,8 @@ const links = [
         </div>
         <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
       </div>
-      <p class="why" role="status" data-kicked={de ? 'Guter Kick! Die Seite gibt es trotzdem nicht.' : 'Nice kick! The page still does not exist.'}>
-        {de
-          ? '404 auf Koreanisch, Ziffer für Ziffer gelesen. Gong heißt auch Ball: Kick ihn mal weg!'
-          : '404 in Korean, read digit by digit. Gong also means ball: give it a kick!'}
+      <p class="why" role="status" data-kicked={de ? 'Gong heißt auch Ball.' : 'Gong also means ball.'}>
+        {de ? '404 auf Koreanisch, Ziffer für Ziffer gelesen.' : '404 in Korean, read digit by digit.'}
       </p>
       <div class="sec-h"><h1 class="page-title">{de ? '404: Diese Seite gibt es nicht.' : '404: This page does not exist.'}</h1></div>
       <p class="lead">{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
@@ -46,7 +44,8 @@ const links = [
 </Base>
 
 <script>
-  // Kick: the ball flies off to the right, then drops back into its place, and the line below answers.
+  // Kick: the ball flies off to the right, then drops back into its place, and only then the line below
+  // tells why (nothing on the page hints at the kick, on purpose).
   // Reduced motion: it only fades.
   const zero = document.querySelector<HTMLButtonElement>('.zero');
   const ring = zero?.querySelector('span');
