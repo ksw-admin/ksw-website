@@ -2,7 +2,8 @@
 /**
  * "Page not found" in German (/404.html, Netlify's default) and English (/en/not-found/, shown for unknown /en/...
  * addresses by the last rule that scripts/netlify-redirects.mjs writes).
- * 404 counted as in class: 4 is "Net" (넷), see the FAQ "koreanische-zahlen". The zero can be kicked away.
+ * 404 read digit by digit in Korean: sa, gong, sa (사공사). "Gong" is zero and also ball, so the zero can be kicked
+ * away. (Not the counting words from class, hana, dul, set, net: those count things and have no zero.)
  */
 import Base from '../layouts/Base.astro';
 import { localePath, useTranslations, type Lang } from '../i18n/ui';
@@ -17,18 +18,17 @@ const links = [
   { href: '/articles/', label: t('nav.news') },
   { href: '/other/contact/', label: t('nav.contact') },
 ];
-const numbers = localePath('/faq/#koreanische-zahlen', lang);
 ---
 
 <Base title={de ? 'Seite nicht gefunden' : 'Page not found'} noindex alternate={{ de: '/404.html', en: '/en/not-found/' }}>
   <section class="band">
     <div class="wrap">
       <div class="count">
-        <span class="hangul" lang="ko" aria-hidden="true" data-sign="넷"></span>
-        <button type="button" class="zero" aria-label={de ? 'Die Null wegkicken' : 'Kick the zero away'}><span></span></button>
-        <span class="hangul" lang="ko" aria-hidden="true" data-sign="넷"></span>
+        <span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span>
+        <button type="button" class="zero" aria-label={de ? 'Den Ball wegkicken' : 'Kick the ball away'}><span></span></button>
+        <span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span>
       </div>
-      <p class="why">{de ? '404, wie wir im Training zählen:' : '404, the way we count in class:'} <a href={numbers}>{de ? 'Net, nix, net' : 'Net, nothing, net'}</a></p>
+      <p class="why">{de ? '404 auf Koreanisch: Sa, gong, sa. Gong heißt auch Ball.' : '404 in Korean: sa, gong, sa. Gong also means ball.'}</p>
       <div class="sec-h"><h1 class="page-title">{de ? 'Diese Seite gibt es nicht.' : 'This page does not exist.'}</h1></div>
       <p class="lead">{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
       <ul>
@@ -72,5 +72,4 @@ const numbers = localePath('/faq/#koreanische-zahlen', lang);
   ul { list-style: none; margin: 12px 0 0; padding: 0; }
   li a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
   .why { margin: 10px 0 28px; color: var(--stein); }
-  .why a { color: var(--fg); text-underline-offset: 4px; }
 </style>
