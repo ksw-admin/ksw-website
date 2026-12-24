@@ -24,12 +24,19 @@ const links = [
   <section class="band">
     <div class="wrap">
       <div class="count">
-        <span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span>
-        <button type="button" class="zero" aria-label={de ? 'Den Ball wegkicken' : 'Kick the ball away'}><span></span></button>
-        <span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span>
+        <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
+        <div>
+          <button type="button" class="zero" aria-label={de ? 'Den Ball wegkicken' : 'Kick the ball away'}><span></span></button>
+          <p><b>0</b> gong</p>
+        </div>
+        <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
       </div>
-      <p class="why">{de ? '404 auf Koreanisch: Sa, gong, sa. Gong heißt auch Ball.' : '404 in Korean: sa, gong, sa. Gong also means ball.'}</p>
-      <div class="sec-h"><h1 class="page-title">{de ? 'Diese Seite gibt es nicht.' : 'This page does not exist.'}</h1></div>
+      <p class="why" role="status" data-kicked={de ? 'Guter Kick! Die Seite gibt es trotzdem nicht.' : 'Nice kick! The page still does not exist.'}>
+        {de
+          ? '404 auf Koreanisch, Ziffer für Ziffer gelesen. Gong heißt auch Ball: Kick ihn mal weg!'
+          : '404 in Korean, read digit by digit. Gong also means ball: give it a kick!'}
+      </p>
+      <div class="sec-h"><h1 class="page-title">{de ? '404: Diese Seite gibt es nicht.' : '404: This page does not exist.'}</h1></div>
       <p class="lead">{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
       <ul>
         {links.map((l) => <li><a href={localePath(l.href, lang)}>{l.label}</a></li>)}
@@ -39,16 +46,15 @@ const links = [
 </Base>
 
 <script>
-  // Kick: the zero flies off to the right, then drops back into its place. Reduced motion: it only fades.
+  // Kick: the ball flies off to the right, then drops back into its place, and the line below answers.
+  // Reduced motion: it only fades.
   const zero = document.querySelector<HTMLButtonElement>('.zero');
   const ring = zero?.querySelector('span');
+  const line = document.querySelector<HTMLElement>('.why');
   zero?.addEventListener('click', () => {
     if (!ring || ring.getAnimations().length) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      ring.animate({ opacity: [1, 0, 0, 1] }, 1200);
-      return;
-    }
-    ring.animate(
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const kick = calm ? ring.animate({ opacity: [1, 0, 0, 1] }, 1200) : ring.animate(
       [
         { transform: 'none', easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' },
         { transform: 'translate(100vw, -60vh)', offset: 0.35, easing: 'step-end' },
@@ -59,17 +65,24 @@ const links = [
       ],
       1800,
     );
+    kick.onfinish = () => {
+      if (!line) return;
+      line.style.minHeight = `${line.getBoundingClientRect().height}px`; // the answer is shorter: the page must not move
+      line.textContent = line.dataset.kicked!;
+    };
   });
 </script>
 
 <style>
   section { padding-block: var(--space-page-top) var(--space-section); overflow: clip; }
-  .count { display: flex; align-items: center; gap: 0.12em; font-size: clamp(5.5rem, 26vw, 10rem); line-height: 1; }
+  .count { display: flex; gap: 0.12em; font-size: clamp(5.5rem, 26vw, 10rem); line-height: 1; }
+  .count > div { display: grid; justify-items: center; grid-template-rows: 1em auto; align-items: center; }
   .hangul { font-family: var(--hangul); font-weight: 800; user-select: none; }
+  .count p { margin: 6px 0 0; font-size: var(--fs-item); line-height: 1.25; }
   .zero { flex: none; width: 0.86em; height: 0.86em; padding: 0; border: 0; border-radius: 50%; background: none; font: inherit; cursor: pointer; touch-action: manipulation; }
   .zero span { display: block; width: 100%; height: 100%; border: 0.13em solid var(--gelb-ink); border-radius: 50%; }
+  .why { margin: 14px 0 28px; max-width: 34rem; color: var(--stein); text-wrap: balance; }
   .lead { margin-top: 20px; font-size: var(--fs-lead); }
   ul { list-style: none; margin: 12px 0 0; padding: 0; }
   li a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
-  .why { margin: 10px 0 28px; color: var(--stein); }
 </style>
