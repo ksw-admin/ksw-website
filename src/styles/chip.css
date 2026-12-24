@@ -1,0 +1,10 @@
+/* Selection chips (calendar "Anzeigen", post list by kind): a native checkbox or radio inside, yellow when on
+   (yellow = selection). */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer;
+  border: 2px solid var(--fg); border-radius: 4px; font-weight: 600; font-size: var(--fs-meta);
+}
+.chip:has(input:checked) { background: var(--gelb); border-color: var(--gelb); color: #000; }
+.chip input { margin: 0; accent-color: #000; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--gelb); outline-offset: 2px; }
+.chip:has(input:checked:focus-visible) { outline-color: var(--fg); }

@@ -1,0 +1,104 @@
+---
+/**
+ * All posts (German /articles/ and English /en/articles/), by year with the year's medals. Untranslated posts show in
+ * German on the English list. Filter by kind (also ?kind=turnier, shareable); a link to a single post
+ * (/articles/#<name>) always wins over the filter. Without JS: everything, no filter.
+ */
+import Base from '../layouts/Base.astro';
+import Medals from './Medals.astro';
+import NewsLedger from './NewsLedger.astro';
+import { getPosts } from '../lib/posts';
+import { byYear, POST_KINDS } from '../lib/post-lists';
+import { useTranslations, type Lang } from '../i18n/ui';
+import '../styles/chip.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+const de = lang === 'de';
+const kinds = POST_KINDS.map((k) => ({ ...k, count: posts.filter((p) => p.entry.data.kind === k.kind).length })).filter((k) => k.count > 0);
+---
+
+<Base
+  title={t('nav.news')}
+  description={de ? 'Turniere, Prüfungen und Vereinsleben der Kampfkunst Academy Griepentrog' : 'Tournaments, gradings and club life of the Kampfkunst Academy Griepentrog'}
+  alternate={{ de: '/articles/', en: '/en/articles/' }}
+>
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-h"><h1 class="page-title">{t('news.title')}</h1></div>
+      {kinds.length > 1 && (
+        <fieldset id="post-filter">
+          <legend class="visually-hidden">{de ? 'Beiträge nach Art' : 'Posts by kind'}</legend>
+          <label class="chip"><input class="visually-hidden" type="radio" name="kind" value="" checked />{de ? 'Alle' : 'All'} <span class="num">{posts.length}</span></label>
+          {kinds.map((k) => (
+            <label class="chip"><input class="visually-hidden" type="radio" name="kind" value={k.key} data-kind={k.kind} />{k[lang]} <span class="num">{k.count}</span></label>
+          ))}
+        </fieldset>
+      )}
+      <noscript><style>#post-filter { display: none; }</style></noscript>
+      <div id="posts">
+        {byYear(posts).map((y) => (
+          <section class="year">
+            <div class="year-h">
+              <h2 class="num">{y.year}</h2>
+              <Medals medals={y.medals} />
+            </div>
+            <NewsLedger posts={y.posts} lang={lang} level={3} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    var filter = document.getElementById('post-filter');
+    if (!filter) return;
+    var radios = [].slice.call(filter.querySelectorAll('input'));
+    function apply() {
+      var kind = radios.find(function (r) { return r.checked; }).dataset.kind;
+      document.querySelectorAll('#posts .year').forEach(function (year) {
+        year.querySelectorAll('li').forEach(function (li) { li.hidden = !!kind && li.dataset.kind !== kind; });
+        year.hidden = !year.querySelector('li:not([hidden])');
+        // The year's medals only while posts with medals show (so not above gradings).
+        var medals = year.querySelector('.year-h .medals');
+        if (medals) medals.hidden = !year.querySelector('li:not([hidden]) .medals');
+      });
+    }
+    function select(key) {
+      radios.forEach(function (r) { r.checked = r.value === key; });
+      if (!radios.some(function (r) { return r.checked; })) radios[0].checked = true;
+      apply();
+    }
+    /** A link to one post: show it even if the filter would hide it. */
+    function target() {
+      var li = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (li && li.hidden) { select(''); li.scrollIntoView(); }
+    }
+    select(new URLSearchParams(location.search).get('kind') || '');
+    target();
+    window.addEventListener('hashchange', target);
+    filter.addEventListener('change', function (e) {
+      apply();
+      var url = new URL(location.href);
+      if (e.target.value) url.searchParams.set('kind', e.target.value);
+      else url.searchParams.delete('kind');
+      url.hash = '';
+      history.replaceState(null, '', url);
+    });
+  })();
+</script>
+
+<style>
+  .band { padding-block: var(--space-page-top) var(--space-section); }
+  fieldset { border: 0; margin: 20px 0 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .year { margin-top: 36px; }
+  .year[hidden] { display: none; }
+  .year-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--linie); padding-bottom: 8px; }
+  .year-h h2 { font-size: var(--fs-sub); line-height: 1.15; }
+  .year-h :global(.medals[hidden]) { display: none; }
+</style>

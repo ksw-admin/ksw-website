@@ -1,0 +1,91 @@
+---
+/**
+ * "Page not found" in German (/404.html, Netlify's default) and English (/en/not-found/, shown for unknown /en/...
+ * addresses by the last rule that scripts/netlify-redirects.mjs writes).
+ * 404 read digit by digit in Korean: sa, gong, sa (사공사). "Gong" is zero and also ball, so the zero can be kicked
+ * away. (Not the counting words from class, hana, dul, set, net: those count things and have no zero.)
+ */
+import Base from '../layouts/Base.astro';
+import { localePath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const t = useTranslations(lang);
+const links = [
+  { href: '/', label: t('nav.home') },
+  { href: '/#schedule', label: t('times.title') },
+  { href: '/articles/', label: t('nav.news') },
+  { href: '/other/contact/', label: t('nav.contact') },
+];
+---
+
+<Base title={de ? 'Seite nicht gefunden' : 'Page not found'} noindex alternate={{ de: '/404.html', en: '/en/not-found/' }}>
+  <section class="band">
+    <div class="wrap">
+      <div class="count">
+        <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
+        <div>
+          <button type="button" class="zero" aria-label={de ? 'Den Ball wegkicken' : 'Kick the ball away'}><span class="hangul" lang="ko" aria-hidden="true" data-sign="공"></span><span class="ball"></span></button>
+          <p><b>0</b> gong</p>
+        </div>
+        <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
+      </div>
+      <p class="why" role="status" data-kicked={de ? 'Gong heißt auch Ball.' : 'Gong also means ball.'}>
+        {de ? '404 auf Koreanisch, Ziffer für Ziffer gelesen.' : '404 in Korean, read digit by digit.'}
+      </p>
+      <div class="sec-h"><h1 class="page-title">{de ? '404: Diese Seite gibt es nicht.' : '404: This page does not exist.'}</h1></div>
+      <p class="lead">{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
+      <ul>
+        {links.map((l) => <li><a href={localePath(l.href, lang)}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Kick: the sign turns into a ball, flies off to the right, drops back into its place and is the sign again. Only
+  // then the line below tells why (nothing on the page hints at the kick, on purpose). Reduced motion: no flight.
+  const zero = document.querySelector<HTMLButtonElement>('.zero');
+  const ball = zero?.querySelector<HTMLElement>('.ball');
+  const line = document.querySelector<HTMLElement>('.why');
+  zero?.addEventListener('click', () => {
+    if (!ball || zero.classList.contains('kicked')) return;
+    zero.classList.add('kicked');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const kick = calm ? ball.animate({ opacity: [1, 1] }, 1200) : ball.animate(
+      [
+        { transform: 'none', easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' },
+        { transform: 'translate(100vw, -60vh)', offset: 0.35, easing: 'step-end' },
+        { transform: 'translateY(-60vh)', offset: 0.6, easing: 'ease-in' },
+        { transform: 'none', offset: 0.78, easing: 'ease-out' },
+        { transform: 'translateY(-22%)', offset: 0.87, easing: 'ease-in' },
+        { transform: 'none' },
+      ],
+      1800,
+    );
+    kick.onfinish = () => {
+      zero.classList.remove('kicked');
+      if (!line) return;
+      line.style.minHeight = `${line.getBoundingClientRect().height}px`; // the answer is shorter: the page must not move
+      line.textContent = line.dataset.kicked!;
+    };
+  });
+</script>
+
+<style>
+  section { padding-block: var(--space-page-top) var(--space-section); overflow: clip; }
+  .count { display: flex; gap: 0.12em; font-size: clamp(5.5rem, 26vw, 10rem); line-height: 1; }
+  .count > div { display: grid; justify-items: center; grid-template-rows: 1em auto; align-items: center; }
+  .hangul { font-family: var(--hangul); font-weight: 800; user-select: none; }
+  .count p { margin: 6px 0 0; font-size: var(--fs-item); line-height: 1.25; }
+  .zero { position: relative; padding: 0; border: 0; border-radius: 4px; background: none; font: inherit; color: var(--gelb-ink); cursor: pointer; touch-action: manipulation; }
+  .zero .hangul { display: block; }
+  .ball { position: absolute; inset: 0; margin: auto; width: 0.8em; height: 0.8em; border: 0.13em solid; border-radius: 50%; visibility: hidden; }
+  .kicked .hangul { visibility: hidden; }
+  .kicked .ball { visibility: visible; }
+  .why { margin: 14px 0 28px; max-width: 34rem; color: var(--stein); text-wrap: balance; }
+  .lead { margin-top: 20px; font-size: var(--fs-lead); }
+  ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  li a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
+</style>
