@@ -1,0 +1,38 @@
+---
+/**
+ * "Page not found" in German (/404.html, Netlify's default) and English (/en/not-found/, shown for unknown /en/...
+ * addresses by the last rule that scripts/netlify-redirects.mjs writes).
+ */
+import Base from '../layouts/Base.astro';
+import { localePath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const t = useTranslations(lang);
+const links = [
+  { href: '/', label: t('nav.home') },
+  { href: '/#schedule', label: t('times.title') },
+  { href: '/articles/', label: t('nav.news') },
+  { href: '/other/contact/', label: t('nav.contact') },
+];
+---
+
+<Base title={de ? 'Seite nicht gefunden' : 'Page not found'} noindex alternate={{ de: '/404.html', en: '/en/not-found/' }}>
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-h"><h1 class="page-title">{de ? 'Diese Seite gibt es nicht.' : 'This page does not exist.'}</h1></div>
+      <p>{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
+      <ul>
+        {links.map((l) => <li><a href={localePath(l.href, lang)}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  section { padding-block: var(--space-page-top) var(--space-section); }
+  p { margin-top: 20px; font-size: var(--fs-lead); }
+  ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
+</style>

@@ -88,6 +88,14 @@
    not text (screen readers skip them anyway; their colour follows the brand, not text contrast rules). */
 .hangul::before { content: attr(data-sign); }
 
+/* "Zum Inhalt springen" (Base.astro): off screen until the keyboard reaches it. */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 10; padding: 12px 16px; border-radius: 4px;
+  background: var(--fg); color: var(--bg); font-weight: 700;
+}
+.skip-link:not(:focus) { transform: translateY(-200%); }
+@media print { .skip-link { display: none; } }
+
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 /* Links to a section (/#contact, /#ksw, /faq/#kalender, /articles/#post) stop below the sticky header.
    --menu-top is the header's bottom edge, measured by Header.astro. */
