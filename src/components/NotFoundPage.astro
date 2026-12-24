@@ -26,7 +26,7 @@ const links = [
       <div class="count">
         <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
         <div>
-          <button type="button" class="zero" aria-label={de ? 'Den Ball wegkicken' : 'Kick the ball away'}><span></span></button>
+          <button type="button" class="zero" aria-label={de ? 'Den Ball wegkicken' : 'Kick the ball away'}><span class="hangul" lang="ko" aria-hidden="true" data-sign="공"></span><span class="ball"></span></button>
           <p><b>0</b> gong</p>
         </div>
         <div><span class="hangul" lang="ko" aria-hidden="true" data-sign="사"></span><p><b>4</b> sa</p></div>
@@ -44,16 +44,16 @@ const links = [
 </Base>
 
 <script>
-  // Kick: the ball flies off to the right, then drops back into its place, and only then the line below
-  // tells why (nothing on the page hints at the kick, on purpose).
-  // Reduced motion: it only fades.
+  // Kick: the sign turns into a ball, flies off to the right, drops back into its place and is the sign again. Only
+  // then the line below tells why (nothing on the page hints at the kick, on purpose). Reduced motion: no flight.
   const zero = document.querySelector<HTMLButtonElement>('.zero');
-  const ring = zero?.querySelector('span');
+  const ball = zero?.querySelector<HTMLElement>('.ball');
   const line = document.querySelector<HTMLElement>('.why');
   zero?.addEventListener('click', () => {
-    if (!ring || ring.getAnimations().length) return;
+    if (!ball || zero.classList.contains('kicked')) return;
+    zero.classList.add('kicked');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const kick = calm ? ring.animate({ opacity: [1, 0, 0, 1] }, 1200) : ring.animate(
+    const kick = calm ? ball.animate({ opacity: [1, 1] }, 1200) : ball.animate(
       [
         { transform: 'none', easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' },
         { transform: 'translate(100vw, -60vh)', offset: 0.35, easing: 'step-end' },
@@ -65,6 +65,7 @@ const links = [
       1800,
     );
     kick.onfinish = () => {
+      zero.classList.remove('kicked');
       if (!line) return;
       line.style.minHeight = `${line.getBoundingClientRect().height}px`; // the answer is shorter: the page must not move
       line.textContent = line.dataset.kicked!;
@@ -78,8 +79,11 @@ const links = [
   .count > div { display: grid; justify-items: center; grid-template-rows: 1em auto; align-items: center; }
   .hangul { font-family: var(--hangul); font-weight: 800; user-select: none; }
   .count p { margin: 6px 0 0; font-size: var(--fs-item); line-height: 1.25; }
-  .zero { flex: none; width: 0.86em; height: 0.86em; padding: 0; border: 0; border-radius: 50%; background: none; font: inherit; cursor: pointer; touch-action: manipulation; }
-  .zero span { display: block; width: 100%; height: 100%; border: 0.13em solid var(--gelb-ink); border-radius: 50%; }
+  .zero { position: relative; padding: 0; border: 0; border-radius: 4px; background: none; font: inherit; color: var(--gelb-ink); cursor: pointer; touch-action: manipulation; }
+  .zero .hangul { display: block; }
+  .ball { position: absolute; inset: 0; margin: auto; width: 0.8em; height: 0.8em; border: 0.13em solid; border-radius: 50%; visibility: hidden; }
+  .kicked .hangul { visibility: hidden; }
+  .kicked .ball { visibility: visible; }
   .why { margin: 14px 0 28px; max-width: 34rem; color: var(--stein); text-wrap: balance; }
   .lead { margin-top: 20px; font-size: var(--fs-lead); }
   ul { list-style: none; margin: 12px 0 0; padding: 0; }
