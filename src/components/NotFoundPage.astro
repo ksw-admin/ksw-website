@@ -2,6 +2,7 @@
 /**
  * "Page not found" in German (/404.html, Netlify's default) and English (/en/not-found/, shown for unknown /en/...
  * addresses by the last rule that scripts/netlify-redirects.mjs writes).
+ * 404 counted as in class: 4 is "Net" (넷), see the FAQ "koreanische-zahlen". The zero can be kicked away.
  */
 import Base from '../layouts/Base.astro';
 import { localePath, useTranslations, type Lang } from '../i18n/ui';
@@ -16,23 +17,64 @@ const links = [
   { href: '/articles/', label: t('nav.news') },
   { href: '/other/contact/', label: t('nav.contact') },
 ];
+const numbers = localePath('/faq/#koreanische-zahlen', lang);
 ---
 
 <Base title={de ? 'Seite nicht gefunden' : 'Page not found'} noindex alternate={{ de: '/404.html', en: '/en/not-found/' }}>
   <section class="band">
     <div class="wrap">
-      <div class="sec-h"><h1 class="page-title">{de ? 'Diese Seite gibt es nicht.' : 'This page does not exist.'}</h1></div>
-      <p>{de ? 'Vielleicht wurde sie verschoben. Hier geht es weiter:' : 'It may have moved. Try one of these:'}</p>
+      <div class="count">
+        <span class="hangul" lang="ko" aria-hidden="true" data-sign="넷"></span>
+        <button type="button" class="zero" aria-label={de ? 'Die Null wegkicken' : 'Kick the zero away'}><span></span></button>
+        <span class="hangul" lang="ko" aria-hidden="true" data-sign="넷"></span>
+      </div>
+      <div class="sec-h"><h1 class="page-title">{de ? 'Net, nix, net.' : 'Net, nothing, net.'}</h1></div>
+      <p class="lead">{de ? 'Diese Seite gibt es nicht. Hier geht es weiter:' : 'This page does not exist. Try one of these:'}</p>
       <ul>
         {links.map((l) => <li><a href={localePath(l.href, lang)}>{l.label}</a></li>)}
       </ul>
+      <p class="why">
+        {de
+          ? <>Net heißt auf Koreanisch vier, also 4-0-4. <a href={numbers}>So zählen wir im Training</a></>
+          : <>Net is Korean for four, so 4-0-4. <a href={numbers}>How we count in class</a></>}
+      </p>
     </div>
   </section>
 </Base>
 
+<script>
+  // Kick: the zero flies off to the right, then drops back into its place. Reduced motion: it only fades.
+  const zero = document.querySelector<HTMLButtonElement>('.zero');
+  const ring = zero?.querySelector('span');
+  zero?.addEventListener('click', () => {
+    if (!ring || ring.getAnimations().length) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ring.animate({ opacity: [1, 0, 0, 1] }, 1200);
+      return;
+    }
+    ring.animate(
+      [
+        { transform: 'none', easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' },
+        { transform: 'translate(100vw, -60vh)', offset: 0.35, easing: 'step-end' },
+        { transform: 'translateY(-60vh)', offset: 0.6, easing: 'ease-in' },
+        { transform: 'none', offset: 0.78, easing: 'ease-out' },
+        { transform: 'translateY(-22%)', offset: 0.87, easing: 'ease-in' },
+        { transform: 'none' },
+      ],
+      1800,
+    );
+  });
+</script>
+
 <style>
-  section { padding-block: var(--space-page-top) var(--space-section); }
-  p { margin-top: 20px; font-size: var(--fs-lead); }
+  section { padding-block: var(--space-page-top) var(--space-section); overflow: clip; }
+  .count { display: flex; align-items: center; gap: 0.12em; margin-bottom: 16px; font-size: clamp(5.5rem, 26vw, 10rem); line-height: 1; }
+  .hangul { font-family: var(--hangul); font-weight: 800; user-select: none; }
+  .zero { flex: none; width: 0.86em; height: 0.86em; padding: 0; border: 0; border-radius: 50%; background: none; font: inherit; cursor: pointer; touch-action: manipulation; }
+  .zero span { display: block; width: 100%; height: 100%; border: 0.13em solid var(--gelb-ink); border-radius: 50%; }
+  .lead { margin-top: 20px; font-size: var(--fs-lead); }
   ul { list-style: none; margin: 12px 0 0; padding: 0; }
-  a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
+  li a { display: inline-block; padding-block: 10px; font-size: var(--fs-item); font-weight: 700; text-underline-offset: 4px; }
+  .why { margin-top: 28px; color: var(--stein); }
+  .why a { color: var(--fg); text-underline-offset: 4px; }
 </style>
